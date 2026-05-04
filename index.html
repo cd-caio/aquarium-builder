@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aquarium Builder 3D</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        /* ── Sidebar ─────────────────────────────────────────────────────── */
+        #sidebar {
+            width: 290px;
+            min-width: 290px;
+            background: #1e293b;
+            padding: 16px;
+            overflow-y: auto;
+            border-right: 1px solid #334155;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        #sidebar h1 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #38bdf8;
+            text-align: center;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #334155;
+            letter-spacing: 0.03em;
+        }
+
+        .card {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .card-title {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #38bdf8;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 12px;
+        }
+
+        .field {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        .field:last-child { margin-bottom: 0; }
+
+        .field-label {
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        .field-right {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        input[type="number"] {
+            width: 76px;
+            padding: 5px 7px;
+            background: #1e293b;
+            border: 1px solid #475569;
+            border-radius: 6px;
+            color: #f1f5f9;
+            font-size: 0.82rem;
+            text-align: right;
+            transition: border-color 0.15s;
+        }
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 2px rgba(56,189,248,0.15);
+        }
+
+        input[type="color"] {
+            width: 38px;
+            height: 28px;
+            padding: 2px 3px;
+            background: #1e293b;
+            border: 1px solid #475569;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .unit {
+            font-size: 0.7rem;
+            color: #64748b;
+            min-width: 22px;
+        }
+
+        /* ── Segmented control ───────────────────────────────────────────── */
+        .seg-ctrl {
+            display: flex;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 7px;
+            padding: 2px;
+            gap: 2px;
+            margin-bottom: 12px;
+        }
+        .seg-ctrl.inline { margin-bottom: 0; width: 140px; }
+        .seg-opt { flex: 1; }
+        .seg-opt input[type="radio"] { display: none; }
+        .seg-opt span {
+            display: block;
+            text-align: center;
+            padding: 5px 4px;
+            font-size: 0.76rem;
+            font-weight: 500;
+            border-radius: 5px;
+            cursor: pointer;
+            color: #64748b;
+            transition: background 0.15s, color 0.15s;
+            user-select: none;
+            white-space: nowrap;
+        }
+        .seg-opt input[type="radio"]:checked + span {
+            background: #0ea5e9;
+            color: #fff;
+        }
+
+        /* ── Paludarium section ──────────────────────────────────────────── */
+        #paluSection {
+            display: none;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #1e3a4a;
+        }
+
+        .auto-tag {
+            font-size: 0.62rem;
+            color: #34d399;
+            background: rgba(52,211,153,0.1);
+            border: 1px solid rgba(52,211,153,0.35);
+            border-radius: 4px;
+            padding: 1px 5px;
+            white-space: nowrap;
+        }
+
+        /* ── Update button ───────────────────────────────────────────────── */
+        #updateBtn {
+            background: #0ea5e9;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 11px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.15s, transform 0.1s;
+        }
+        #updateBtn:hover  { background: #0284c7; }
+        #updateBtn:active { transform: scale(0.98); }
+
+        /* ── Info grid ───────────────────────────────────────────────────── */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .info-cell {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 10px 8px;
+            text-align: center;
+        }
+        .info-cell.hi {
+            background: #0c2a3a;
+            border-color: #0ea5e9;
+        }
+
+        .info-val {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #f1f5f9;
+        }
+        .info-cell.hi .info-val { color: #38bdf8; }
+
+        .info-lbl {
+            font-size: 0.65rem;
+            color: #94a3b8;
+            margin-top: 3px;
+            line-height: 1.3;
+        }
+
+        /* ── Warning ─────────────────────────────────────────────────────── */
+        .warning {
+            background: rgba(239,68,68,0.08);
+            border: 1px solid #ef4444;
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 0.75rem;
+            color: #fca5a5;
+            display: none;
+        }
+        .warning.show { display: block; }
+
+        .footnote {
+            font-size: 0.62rem;
+            color: #475569;
+            text-align: center;
+            padding-top: 4px;
+        }
+
+        /* ── Canvas ──────────────────────────────────────────────────────── */
+        #viewport {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .hint {
+            position: absolute;
+            bottom: 12px;
+            right: 14px;
+            background: rgba(15,23,42,0.78);
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 0.7rem;
+            color: #64748b;
+            pointer-events: none;
+            backdrop-filter: blur(6px);
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Sidebar ────────────────────────────────────────────────────────────── -->
+<div id="sidebar">
+    <h1>Aquarium Builder 3D</h1>
+
+    <div class="card">
+        <div class="card-title">Mesa / Suporte</div>
+        <div class="field">
+            <span class="field-label">Comprimento</span>
+            <div class="field-right">
+                <input type="number" id="mesaComp" value="120" min="10" max="1000">
+                <span class="unit">cm</span>
+            </div>
+        </div>
+        <div class="field">
+            <span class="field-label">Largura</span>
+            <div class="field-right">
+                <input type="number" id="mesaLarg" value="50" min="10" max="500">
+                <span class="unit">cm</span>
+            </div>
+        </div>
+        <div class="field">
+            <span class="field-label">Altura</span>
+            <div class="field-right">
+                <input type="number" id="mesaAltu" value="70" min="10" max="300">
+                <span class="unit">cm</span>
+            </div>
+        </div>
+        <div class="field">
+            <span class="field-label">Espessura MDF</span>
+            <div class="field-right">
+                <input type="number" id="mesaMDF" value="18" min="9" max="30">
+                <span class="unit">mm</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">Tanque</div>
+
+        <div class="seg-ctrl">
+            <label class="seg-opt">
+                <input type="radio" name="tipoTanque" value="aquario" id="tipoAquario" checked>
+                <span>Aquário</span>
+            </label>
+            <label class="seg-opt">
+                <input type="radio" name="tipoTanque" value="paludario" id="tipoPaludario">
+                <span>Paludário</span>
+            </label>
+        </div>
+
+        <div class="field">
+            <span class="field-label">Comprimento</span>
+            <div class="field-right">
+                <input type="number" id="aquaComp" value="100" min="10" max="1000">
+                <span class="unit">cm</span>
+            </div>
+        </div>
+        <div class="field">
+            <span class="field-label">Largura</span>
+            <div class="field-right">
+                <input type="number" id="aquaLarg" value="40" min="10" max="500">
+                <span class="unit">cm</span>
+            </div>
+        </div>
+        <div class="field">
+            <span class="field-label">Altura</span>
+            <div class="field-right">
+                <input type="number" id="aquaAltu" value="50" min="10" max="300">
+                <span class="unit">cm</span>
+            </div>
+        </div>
+        <div class="field">
+            <span class="field-label">Espessura do vidro</span>
+            <div class="field-right">
+                <span class="auto-tag" id="autoTag">AUTO</span>
+                <input type="number" id="aquaVidro" value="8" min="3" max="25">
+                <span class="unit">mm</span>
+            </div>
+        </div>
+
+        <!-- Opções exclusivas do paludário -->
+        <div id="paluSection">
+            <div class="field">
+                <span class="field-label">Área aquática</span>
+                <div class="field-right">
+                    <input type="number" id="paluWater" value="20" min="5" max="200">
+                    <span class="unit">cm</span>
+                </div>
+            </div>
+            <div class="field">
+                <span class="field-label">Tipo de porta</span>
+                <div class="field-right">
+                    <div class="seg-ctrl inline">
+                        <label class="seg-opt">
+                            <input type="radio" name="tipoPorta" value="sliding" checked>
+                            <span>Correr</span>
+                        </label>
+                        <label class="seg-opt">
+                            <input type="radio" name="tipoPorta" value="hinged">
+                            <span>Dobradiça</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">Ambiente</div>
+        <div class="field">
+            <span class="field-label">Cor das paredes</span>
+            <input type="color" id="wallColor" value="#c8b59a">
+        </div>
+    </div>
+
+    <div id="sizeWarn" class="warning">
+        Aquário maior que a mesa! Verifique as dimensões.
+    </div>
+
+    <button id="updateBtn" onclick="window._update()">Atualizar Visualização</button>
+
+    <div class="card">
+        <div class="card-title">Informações</div>
+        <div class="info-grid" id="infoGrid"></div>
+    </div>
+
+    <div class="footnote">Valores estimados para fins de planejamento.</div>
+</div>
+
+<!-- ── 3D Viewport ─────────────────────────────────────────────────────────── -->
+<div id="viewport">
+    <canvas id="c"></canvas>
+    <div class="hint">Arrastar — rotacionar &nbsp;|&nbsp; Scroll — zoom &nbsp;|&nbsp; Botão dir. — mover</div>
+</div>
+
+<!-- ── Three.js (ES module + importmap) ───────────────────────────────────── -->
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ── Renderer ──────────────────────────────────────────────────────────────────
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x111827);
+
+const camera = new THREE.PerspectiveCamera(45, 1, 0.5, 30000);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 5;
+controls.maxDistance = 8000;
+
+// ── Lighting ──────────────────────────────────────────────────────────────────
+scene.add(new THREE.AmbientLight(0x8898b0, 1.3));
+
+const sun = new THREE.DirectionalLight(0xfff8ec, 2.8);
+sun.position.set(180, 280, 220);
+sun.castShadow = true;
+sun.shadow.mapSize.width = 2048;
+sun.shadow.mapSize.height = 2048;
+sun.shadow.camera.near = 1;
+sun.shadow.camera.far = 4000;
+sun.shadow.camera.left = sun.shadow.camera.bottom = -800;
+sun.shadow.camera.right = sun.shadow.camera.top = 800;
+sun.shadow.bias = -0.0008;
+scene.add(sun);
+
+const fill = new THREE.DirectionalLight(0x3a5580, 0.7);
+fill.position.set(-120, 80, -180);
+scene.add(fill);
+
+// ── Floor ─────────────────────────────────────────────────────────────────────
+const floorMat = new THREE.MeshStandardMaterial({ color: 0x5a3e24, roughness: 0.88 });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(8000, 8000), floorMat);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+// ── Materials ─────────────────────────────────────────────────────────────────
+const M = {
+    wood: new THREE.MeshStandardMaterial({ color: 0x7a5230, roughness: 0.72, metalness: 0.0 }),
+    woodDark: new THREE.MeshStandardMaterial({ color: 0x4e3010, roughness: 0.82, metalness: 0.0 }),
+    frame: new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.4, metalness: 0.6 }),
+    handle: new THREE.MeshStandardMaterial({ color: 0xc0bdb8, roughness: 0.18, metalness: 0.92 }),
+    glass: new THREE.MeshPhysicalMaterial({
+        color: 0xb8d8f0,
+        transparent: true,
+        opacity: 0.16,
+        roughness: 0.0,
+        metalness: 0.0,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        renderOrder: 2,
+    }),
+    water: new THREE.MeshPhysicalMaterial({
+        color: 0x0d5c82,
+        transparent: true,
+        opacity: 0.52,
+        roughness: 0.04,
+        metalness: 0.0,
+        depthWrite: false,
+        renderOrder: 1,
+    }),
+};
+
+// ── Paludarium materials ──────────────────────────────────────────────────────
+const M_palu = {
+    substrate: new THREE.MeshStandardMaterial({ color: 0x2a1608, roughness: 0.95, metalness: 0 }),
+    screen:    new THREE.MeshStandardMaterial({ color: 0x1a1a1a, transparent: true, opacity: 0.52, roughness: 0.7, metalness: 0.4 }),
+};
+
+// ── Room materials (persistent — geometry rebuilds, material color persists) ──
+const wallMat = new THREE.MeshStandardMaterial({ color: 0xc8b59a, roughness: 0.88, side: THREE.DoubleSide });
+const ceilMat = new THREE.MeshStandardMaterial({ color: 0xf0ebe0, roughness: 0.9,  side: THREE.DoubleSide });
+
+// ── Scene group (rebuilt on each update) ─────────────────────────────────────
+let grp = new THREE.Group();
+scene.add(grp);
+
+function clearGrp() {
+    grp.traverse(o => { if (o.isMesh) o.geometry.dispose(); });
+    scene.remove(grp);
+    grp = new THREE.Group();
+    scene.add(grp);
+}
+
+function mk(w, h, d, mat, x, y, z, shadow = true) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z);
+    m.castShadow = shadow;
+    m.receiveShadow = true;
+    grp.add(m);
+    return m;
+}
+
+// ── Room ──────────────────────────────────────────────────────────────────────
+function buildRoom(mC, mL, mA, aA, RD) {
+    const RW = Math.max(mC * 4.2, 460);
+    const RH = Math.max((mA + aA) * 2.6, 300);
+
+    function wall(w, h, x, y, z, ry) {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wallMat);
+        m.position.set(x, y, z);
+        if (ry !== undefined) m.rotation.y = ry;
+        m.receiveShadow = true;
+        grp.add(m);
+    }
+
+    wall(RW, RH,  0,      RH/2, -RD/2);               // back
+    wall(RD, RH, -RW/2,  RH/2,  0,    Math.PI/2);     // left
+    wall(RD, RH,  RW/2,  RH/2,  0,   -Math.PI/2);     // right
+
+    const ceil = new THREE.Mesh(new THREE.PlaneGeometry(RW, RD), ceilMat);
+    ceil.position.set(0, RH, 0);
+    ceil.rotation.x = Math.PI / 2;
+    ceil.receiveShadow = true;
+    grp.add(ceil);
+}
+
+// ── Stand ─────────────────────────────────────────────────────────────────────
+function buildStand(C, L, A, mdf, z0 = 0) {
+    const t = mdf / 10;
+
+    mk(C,       t, L,       M.wood,     0, A - t/2, z0);
+    mk(C,       t, L,       M.wood,     0, t/2,     z0);
+    mk(t, A - 2*t, L,       M.wood,    -(C/2 - t/2), A/2, z0);
+    mk(t, A - 2*t, L,       M.wood,     (C/2 - t/2), A/2, z0);
+    mk(C,       A, t,       M.woodDark, 0, A/2, z0 - (L/2 - t/2));
+    mk(C - 2*t, t, L - t,  M.wood,     0, A * 0.42, z0);
+
+    const doorW = (C - 3 * t) / 2;
+    const doorH = A - 4 * t;
+    const doorY = A / 2;
+    const doorZ = z0 + L / 2 + t * 0.4;
+    const doorX = C / 4;
+    mk(doorW, doorH, t * 0.55, M.woodDark, -doorX, doorY, doorZ);
+    mk(doorW, doorH, t * 0.55, M.woodDark,  doorX, doorY, doorZ);
+
+    const hd = t * 0.45;
+    mk(hd, hd, t * 1.4, M.handle, -doorX + doorW * 0.42, doorY, doorZ + t * 0.6);
+    mk(hd, hd, t * 1.4, M.handle,  doorX - doorW * 0.42, doorY, doorZ + t * 0.6);
+}
+
+// ── Aquarium ──────────────────────────────────────────────────────────────────
+function buildAquarium(C, L, A, gtMM, yBase, z0 = 0) {
+    const gt = gtMM / 10;
+
+    mk(C,          gt,        L,          M.glass, 0, yBase + gt / 2,         z0,          false);
+    mk(C,          A,         gt,         M.glass, 0, yBase + A / 2,     z0 + L/2 - gt/2,  false);
+    mk(C,          A,         gt,         M.glass, 0, yBase + A / 2,     z0 - L/2 + gt/2,  false);
+    mk(gt,         A,         L - 2 * gt, M.glass, -(C/2 - gt/2), yBase + A / 2, z0,       false);
+    mk(gt,         A,         L - 2 * gt, M.glass,  (C/2 - gt/2), yBase + A / 2, z0,       false);
+
+    const r = 1.2;
+    const topY = yBase + A;
+    [z0 + L/2, z0 - L/2].forEach(z => mk(C + r, r, r, M.frame, 0, topY,   z, false));
+    [-C/2, C/2].forEach(x =>          mk(r, r, L,   M.frame, x, topY,   z0, false));
+    [z0 + L/2, z0 - L/2].forEach(z => mk(C + r, r, r, M.frame, 0, yBase,  z, false));
+    [-C/2, C/2].forEach(x =>          mk(r, r, L,   M.frame, x, yBase,  z0, false));
+
+    const wC = C - 2 * gt;
+    const wL = L - 2 * gt;
+    const wH = (A - gt) * 0.9;
+    const water = new THREE.Mesh(new THREE.BoxGeometry(wC, wH, wL), M.water);
+    water.position.set(0, yBase + gt + wH / 2, z0);
+    water.castShadow = false;
+    grp.add(water);
+
+    const aqLight = new THREE.PointLight(0x38bdf8, 0.9, Math.max(C, L, A) * 2.5);
+    aqLight.position.set(0, yBase + A * 0.8, z0);
+    grp.add(aqLight);
+}
+
+// ── Paludarium ────────────────────────────────────────────────────────────────
+function buildPaludarium(C, L, A, gtMM, yBase, waterH, doorType, z0 = 0) {
+    const gt = gtMM / 10;
+    const frontZ = z0 + L / 2 - gt / 2;
+
+    // Glass panels: bottom, back, left, right — sem painel frontal (substituído pelas portas)
+    mk(C,         gt,        L,          M.glass, 0,             yBase + gt / 2,        z0,             false); // bottom
+    mk(C,         A,         gt,         M.glass, 0,             yBase + A / 2,    z0 - L/2 + gt/2,     false); // back
+    mk(gt,        A,         L - 2*gt,   M.glass, -(C/2 - gt/2), yBase + A / 2,        z0,             false); // left
+    mk(gt,        A,         L - 2*gt,   M.glass,  (C/2 - gt/2), yBase + A / 2,        z0,             false); // right
+
+    // Divisória horizontal na altura da área aquática
+    mk(C - 2*gt,  gt,  L - 2*gt,  M.glass, 0, yBase + waterH, z0, false);
+
+    // Água na seção aquática
+    const wC = C - 2*gt, wL = L - 2*gt;
+    const wH = Math.max(0, waterH - gt) * 0.9;
+    if (wH > 0) {
+        const water = new THREE.Mesh(new THREE.BoxGeometry(wC, wH, wL), M.water);
+        water.position.set(0, yBase + gt + wH / 2, z0);
+        water.castShadow = false;
+        grp.add(water);
+    }
+
+    const landH = A - waterH;
+
+    // Portas frontais
+    if (doorType === 'sliding') _slidingDoors(C, A, gt, yBase, frontZ);
+    else                        _hingedDoors (C, A, gt, yBase, frontZ);
+
+    // Perfis de alumínio (rodapé, topo, divisória)
+    const r = 1.2;
+    [yBase, yBase + waterH, yBase + A].forEach(fy => {
+        [z0 + L/2, z0 - L/2].forEach(fz => mk(C + r, r, r, M.frame, 0, fy, fz, false));
+        [-C/2, C/2].forEach(fx =>            mk(r, r, L, M.frame, fx, fy, z0, false));
+    });
+
+    // Tela no topo (representa a rede)
+    const screen = new THREE.Mesh(
+        new THREE.BoxGeometry(C - 2*gt - r, 0.35, L - 2*gt - r),
+        M_palu.screen
+    );
+    screen.position.set(0, yBase + A + 0.18, z0);
+    screen.castShadow = false;
+    grp.add(screen);
+
+    // Luzes internas
+    const aqL = new THREE.PointLight(0x38bdf8, 0.7, Math.max(C, L) * 2);
+    aqL.position.set(0, yBase + waterH * 0.55, z0);
+    grp.add(aqL);
+    const terL = new THREE.PointLight(0x80ff60, 0.45, Math.max(C, L) * 2.2);
+    terL.position.set(0, yBase + waterH + landH * 0.6, z0);
+    grp.add(terL);
+}
+
+function _slidingDoors(C, A, gt, yBase, frontZ) {
+    const ov  = 2;           // sobreposição central (cm)
+    const sep = gt + 1.5;    // separação entre trilhos
+    const pw  = C / 2 + ov; // largura de cada painel
+
+    // Painel esquerdo (trilho da frente)
+    mk(pw, A, gt, M.glass, -(C/4 - ov/2), yBase + A/2, frontZ + sep/2, false);
+    // Painel direito (trilho de trás)
+    mk(pw, A, gt, M.glass,  (C/4 - ov/2), yBase + A/2, frontZ - sep/2, false);
+
+    // Trilhos superior e inferior
+    mk(C + 2, gt * 0.8, sep + gt, M.frame, 0, yBase + A + gt * 0.4, frontZ, false);
+    mk(C + 2, gt * 0.8, sep + gt, M.frame, 0, yBase       - gt * 0.4, frontZ, false);
+
+    // Puxadores
+    const hH = Math.min(A * 0.22, 12);
+    mk(gt * 0.45, hH, gt * 1.6, M.handle,  (ov * 0.4), yBase + A/2, frontZ + sep/2 + gt, false);
+    mk(gt * 0.45, hH, gt * 1.6, M.handle, -(ov * 0.4), yBase + A/2, frontZ - sep/2 - gt, false);
+}
+
+function _hingedDoors(C, A, gt, yBase, frontZ) {
+    const doorW    = C / 2 - gt;
+    const openAngle = Math.PI / 10; // 18° aberto
+
+    // Porta esquerda — dobradiça no lado esquerdo
+    const lG = new THREE.Group();
+    lG.position.set(-(C/2 - gt), yBase + A/2, frontZ);
+    lG.rotation.y = openAngle;
+    const lPane = new THREE.Mesh(new THREE.BoxGeometry(doorW, A, gt), M.glass);
+    lPane.position.x = doorW / 2;
+    lG.add(lPane);
+    grp.add(lG);
+
+    // Porta direita — dobradiça no lado direito
+    const rG = new THREE.Group();
+    rG.position.set(C/2 - gt, yBase + A/2, frontZ);
+    rG.rotation.y = -openAngle;
+    const rPane = new THREE.Mesh(new THREE.BoxGeometry(doorW, A, gt), M.glass);
+    rPane.position.x = -doorW / 2;
+    rG.add(rPane);
+    grp.add(rG);
+
+    // Dobradiças (3 por lado)
+    const hs = gt * 0.85;
+    [0.2, 0.5, 0.8].forEach(f => {
+        const hy = yBase + A * f;
+        mk(hs, hs * 2, hs * 1.3, M.frame, -(C/2 - gt * 0.5), hy, frontZ, false);
+        mk(hs, hs * 2, hs * 1.3, M.frame,  (C/2 - gt * 0.5), hy, frontZ, false);
+    });
+
+    // Fecho magnético central
+    mk(gt * 0.5, A * 0.04, gt * 1.5, M.handle, 0, yBase + A/2, frontZ, false);
+}
+
+// ── Calculations ──────────────────────────────────────────────────────────────
+function litragem(C, L, A, gt) {
+    const g = gt / 10;
+    return Math.max(0, (C - 2*g) * (L - 2*g) * (A - g)) / 1000;
+}
+
+function pesoVidro(C, L, A, gt) {
+    const g = gt / 1000; // mm → m
+    const c = C/100, l = L/100, a = A/100;
+    return (c*l + 2*c*a + 2*l*a) * g * 2500;
+}
+
+function pesoMesa(C, L, A, mdf) {
+    const t = mdf / 1000; // mm → m
+    const c = C/100, l = L/100, a = A/100;
+    // top, bottom, 2 sides, back, middle shelf
+    return (2*c*l + 2*l*a + c*a + c*l) * t * 750;
+}
+
+function litragemPalu(C, L, waterH, gt) {
+    const g = gt / 10;
+    return Math.max(0, (C - 2*g) * (L - 2*g) * (waterH - g)) / 1000;
+}
+
+function pesoVidroPalu(C, L, A, gt) {
+    const g = gt / 1000;
+    const c = C/100, l = L/100, a = A/100;
+    // bottom + 4 sides + divisória
+    return (c*l + 2*c*a + 2*l*a + (c - 2*g)*(l - 2*g)) * g * 2500;
+}
+
+function pesoSubstrato(C, L, A, waterH, gt) {
+    const g = gt / 10;
+    const landH = A - waterH;
+    const subH  = Math.min(landH * 0.28, 7) / 100; // m
+    return (C - 2*g)/100 * (L - 2*g)/100 * subH * 1200; // 1200 kg/m³
+}
+
+function autoGT(aquaA) {
+    if (aquaA < 30) return 4;
+    if (aquaA < 45) return 6;
+    if (aquaA < 60) return 8;
+    if (aquaA < 75) return 10;
+    return 12;
+}
+
+// ── Info panel ────────────────────────────────────────────────────────────────
+function updateInfo(p) {
+    document.getElementById('sizeWarn').classList.toggle(
+        'show', p.aC > p.mC || p.aL > p.mL
+    );
+
+    const mesa = pesoMesa(p.mC, p.mL, p.mA, p.mMDF);
+    const m2   = (p.mC / 100) * (p.mL / 100);
+    let rows;
+
+    if (p.tipo === 'paludario') {
+        const litAq  = litragemPalu(p.aC, p.aL, p.paluW, p.aGT);
+        const agua   = litAq * 0.9;
+        const vidro  = pesoVidroPalu(p.aC, p.aL, p.aA, p.aGT);
+        const sub    = pesoSubstrato(p.aC, p.aL, p.aA, p.paluW, p.aGT);
+        const full   = vidro + agua + sub;
+        const total  = mesa + full;
+        rows = [
+            { v: litAq.toFixed(0)  + ' L',  l: 'Litragem aquática' },
+            { v: agua.toFixed(0)   + ' L',  l: 'Volume de água (90%)' },
+            { v: vidro.toFixed(1)  + ' kg', l: 'Peso do vidro' },
+            { v: agua.toFixed(1)   + ' kg', l: 'Peso da água' },
+            { v: sub.toFixed(1)    + ' kg', l: 'Peso do substrato' },
+            { v: full.toFixed(1)   + ' kg', l: 'Paludário montado', hi: true },
+            { v: mesa.toFixed(1)   + ' kg', l: 'Peso da mesa' },
+            { v: total.toFixed(1)  + ' kg', l: 'Peso total no piso', hi: true },
+            { v: m2.toFixed(2)     + ' m²', l: 'Área ocupada pelo móvel' },
+        ];
+    } else {
+        const lit   = litragem(p.aC, p.aL, p.aA, p.aGT);
+        const agua  = lit * 0.9;
+        const vidro = pesoVidro(p.aC, p.aL, p.aA, p.aGT);
+        const full  = vidro + agua;
+        const total = mesa + full;
+        rows = [
+            { v: lit.toFixed(0)   + ' L',  l: 'Litragem total' },
+            { v: agua.toFixed(0)  + ' L',  l: 'Volume de água (90%)' },
+            { v: vidro.toFixed(1) + ' kg', l: 'Peso do vidro' },
+            { v: agua.toFixed(1)  + ' kg', l: 'Peso da água' },
+            { v: full.toFixed(1)  + ' kg', l: 'Aquário cheio', hi: true },
+            { v: mesa.toFixed(1)  + ' kg', l: 'Peso da mesa' },
+            { v: total.toFixed(1) + ' kg', l: 'Peso total no piso', hi: true },
+            { v: m2.toFixed(2)    + ' m²', l: 'Área ocupada pelo móvel' },
+        ];
+    }
+
+    document.getElementById('infoGrid').innerHTML = rows.map(r =>
+        `<div class="info-cell ${r.hi ? 'hi' : ''}">
+            <div class="info-val">${r.v}</div>
+            <div class="info-lbl">${r.l}</div>
+        </div>`
+    ).join('');
+}
+
+// ── Main update ───────────────────────────────────────────────────────────────
+function get(id) { return +document.getElementById(id).value || 0; }
+
+window._update = function() {
+    const p = {
+        mC:   get('mesaComp'), mL:   get('mesaLarg'),
+        mA:   get('mesaAltu'), mMDF: get('mesaMDF'),
+        aC:   get('aquaComp'), aL:   get('aquaLarg'),
+        aA:   get('aquaAltu'), aGT:  get('aquaVidro'),
+        tipo:  document.querySelector('input[name="tipoTanque"]:checked').value,
+        paluW: get('paluWater'),
+        door:  document.querySelector('input[name="tipoPorta"]:checked').value,
+    };
+
+    const RD     = Math.max(p.mL * 6.5, 520);
+    const standZ = -RD / 2 + p.mL / 2;
+
+    clearGrp();
+    buildRoom(p.mC, p.mL, p.mA, p.aA, RD);
+    buildStand(p.mC, p.mL, p.mA, p.mMDF, standZ);
+    if (p.tipo === 'paludario') {
+        const wH = Math.min(Math.max(p.paluW, 5), p.aA - 5);
+        buildPaludarium(p.aC, p.aL, p.aA, p.aGT, p.mA, wH, p.door, standZ);
+    } else {
+        buildAquarium(p.aC, p.aL, p.aA, p.aGT, p.mA, standZ);
+    }
+
+    const totalH = p.mA + p.aA;
+    const span   = Math.max(p.mC, p.mL, totalH);
+    controls.target.set(0, totalH * 0.5, standZ);
+    camera.position.set(span * 1.1, totalH * 0.9, standZ + span * 1.5);
+    controls.update();
+
+    updateInfo(p);
+};
+
+// ── Tipo de tanque toggle ─────────────────────────────────────────────────────
+document.querySelectorAll('input[name="tipoTanque"]').forEach(el => {
+    el.addEventListener('change', function() {
+        document.getElementById('paluSection').style.display =
+            this.value === 'paludario' ? 'block' : 'none';
+        window._update();
+    });
+});
+
+// ── Tipo de porta toggle (rebuild on change) ──────────────────────────────────
+document.querySelectorAll('input[name="tipoPorta"]').forEach(el => {
+    el.addEventListener('change', () => window._update());
+});
+
+// ── Wall color picker (updates material live, no rebuild needed) ──────────────
+document.getElementById('wallColor').addEventListener('input', function() {
+    wallMat.color.set(this.value);
+});
+
+// ── Auto glass thickness on height change ─────────────────────────────────────
+document.getElementById('aquaAltu').addEventListener('input', function() {
+    document.getElementById('aquaVidro').value = autoGT(+this.value);
+    document.getElementById('autoTag').style.display = 'inline';
+});
+document.getElementById('aquaVidro').addEventListener('input', function() {
+    document.getElementById('autoTag').style.display = 'none';
+});
+
+// Enter key triggers update from any input
+document.querySelectorAll('input[type="number"]').forEach(el => {
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') window._update(); });
+});
+
+// ── Resize ────────────────────────────────────────────────────────────────────
+function resize() {
+    const vp = document.getElementById('viewport');
+    renderer.setSize(vp.clientWidth, vp.clientHeight);
+    camera.aspect = vp.clientWidth / vp.clientHeight;
+    camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ── Render loop ───────────────────────────────────────────────────────────────
+(function loop() {
+    requestAnimationFrame(loop);
+    controls.update();
+    renderer.render(scene, camera);
+})();
+
+// ── Initial render ────────────────────────────────────────────────────────────
+window._update();
+</script>
+</body>
+</html>
