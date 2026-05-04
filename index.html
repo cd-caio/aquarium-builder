@@ -1,395 +1,709 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aquarium Builder 3D</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aquarium Builder 3D</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
-        body {
-            display: flex;
-            height: 100vh;
-            overflow: hidden;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: #0f172a;
-            color: #e2e8f0;
-        }
+:root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --border: #334155;
+    --accent: #0ea5e9;
+    --accent2: #38bdf8;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --dim: #64748b;
+    --header-h: 48px;
+    --footer-h: 48px;
+    --left-w: 272px;
+    --right-w: 240px;
+}
 
-        /* ── Sidebar ─────────────────────────────────────────────────────── */
-        #sidebar {
-            width: 290px;
-            min-width: 290px;
-            background: #1e293b;
-            padding: 16px;
-            overflow-y: auto;
-            border-right: 1px solid #334155;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
+body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+}
 
-        #sidebar h1 {
-            font-size: 1.15rem;
-            font-weight: 700;
-            color: #38bdf8;
-            text-align: center;
-            padding-bottom: 12px;
-            border-bottom: 1px solid #334155;
-            letter-spacing: 0.03em;
-        }
+/* ── Header ──────────────────────────────────────────────────────────────────── */
+header {
+    height: var(--header-h);
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 18px;
+    gap: 14px;
+    flex-shrink: 0;
+}
 
-        .card {
-            background: #0f172a;
-            border: 1px solid #334155;
-            border-radius: 10px;
-            padding: 14px;
-        }
+header h1 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--accent2);
+    letter-spacing: 0.02em;
+}
 
-        .card-title {
-            font-size: 0.7rem;
-            font-weight: 700;
-            color: #38bdf8;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            margin-bottom: 12px;
-        }
+header p {
+    font-size: 0.7rem;
+    color: var(--dim);
+}
 
-        .field {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 8px;
-        }
-        .field:last-child { margin-bottom: 0; }
+/* ── Main row ────────────────────────────────────────────────────────────────── */
+#main {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+}
 
-        .field-label {
-            font-size: 0.8rem;
-            color: #94a3b8;
-        }
+/* ── Left panel ──────────────────────────────────────────────────────────────── */
+#left-panel {
+    width: var(--left-w);
+    min-width: var(--left-w);
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
 
-        .field-right {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
+.tab-bar {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+}
 
-        input[type="number"] {
-            width: 76px;
-            padding: 5px 7px;
-            background: #1e293b;
-            border: 1px solid #475569;
-            border-radius: 6px;
-            color: #f1f5f9;
-            font-size: 0.82rem;
-            text-align: right;
-            transition: border-color 0.15s;
-        }
-        input[type="number"]:focus {
-            outline: none;
-            border-color: #38bdf8;
-            box-shadow: 0 0 0 2px rgba(56,189,248,0.15);
-        }
+.tab-btn {
+    flex: 1;
+    padding: 9px 4px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--dim);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+}
+.tab-btn.active {
+    color: var(--accent2);
+    border-bottom-color: var(--accent2);
+}
+.tab-btn:hover:not(.active) { color: var(--text); }
 
-        input[type="color"] {
-            width: 38px;
-            height: 28px;
-            padding: 2px 3px;
-            background: #1e293b;
-            border: 1px solid #475569;
-            border-radius: 6px;
-            cursor: pointer;
-        }
+.tab-pane {
+    display: none;
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    flex-direction: column;
+    gap: 10px;
+}
+.tab-pane.active { display: flex; }
 
-        .unit {
-            font-size: 0.7rem;
-            color: #64748b;
-            min-width: 22px;
-        }
+/* ── Cards ───────────────────────────────────────────────────────────────────── */
+.card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+}
 
-        /* ── Segmented control ───────────────────────────────────────────── */
-        .seg-ctrl {
-            display: flex;
-            background: #0f172a;
-            border: 1px solid #334155;
-            border-radius: 7px;
-            padding: 2px;
-            gap: 2px;
-            margin-bottom: 12px;
-        }
-        .seg-ctrl.inline { margin-bottom: 0; width: 140px; }
-        .seg-opt { flex: 1; }
-        .seg-opt input[type="radio"] { display: none; }
-        .seg-opt span {
-            display: block;
-            text-align: center;
-            padding: 5px 4px;
-            font-size: 0.76rem;
-            font-weight: 500;
-            border-radius: 5px;
-            cursor: pointer;
-            color: #64748b;
-            transition: background 0.15s, color 0.15s;
-            user-select: none;
-            white-space: nowrap;
-        }
-        .seg-opt input[type="radio"]:checked + span {
-            background: #0ea5e9;
-            color: #fff;
-        }
+.card-title {
+    font-size: 0.64rem;
+    font-weight: 700;
+    color: var(--accent2);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+}
 
-        /* ── Paludarium section ──────────────────────────────────────────── */
-        #paluSection {
-            display: none;
-            margin-top: 10px;
-            padding-top: 10px;
-            border-top: 1px solid #1e3a4a;
-        }
+.field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 7px;
+}
+.field:last-child { margin-bottom: 0; }
 
-        .auto-tag {
-            font-size: 0.62rem;
-            color: #34d399;
-            background: rgba(52,211,153,0.1);
-            border: 1px solid rgba(52,211,153,0.35);
-            border-radius: 4px;
-            padding: 1px 5px;
-            white-space: nowrap;
-        }
+.field-label { color: var(--muted); }
 
-        /* ── Update button ───────────────────────────────────────────────── */
-        #updateBtn {
-            background: #0ea5e9;
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            padding: 11px;
-            font-size: 0.88rem;
-            font-weight: 600;
-            cursor: pointer;
-            width: 100%;
-            transition: background 0.15s, transform 0.1s;
-        }
-        #updateBtn:hover  { background: #0284c7; }
-        #updateBtn:active { transform: scale(0.98); }
+.field-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
 
-        /* ── Info grid ───────────────────────────────────────────────────── */
-        .info-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-        }
+input[type="number"] {
+    width: 70px;
+    padding: 4px 6px;
+    background: var(--panel);
+    border: 1px solid #475569;
+    border-radius: 5px;
+    color: #f1f5f9;
+    font-size: 0.8rem;
+    text-align: right;
+    transition: border-color 0.15s;
+}
+input[type="number"]:focus { outline: none; border-color: var(--accent); }
 
-        .info-cell {
-            background: #1e293b;
-            border: 1px solid #334155;
-            border-radius: 8px;
-            padding: 10px 8px;
-            text-align: center;
-        }
-        .info-cell.hi {
-            background: #0c2a3a;
-            border-color: #0ea5e9;
-        }
+input[type="color"] {
+    width: 34px;
+    height: 26px;
+    padding: 2px 3px;
+    background: var(--panel);
+    border: 1px solid #475569;
+    border-radius: 5px;
+    cursor: pointer;
+}
 
-        .info-val {
-            font-size: 1.05rem;
-            font-weight: 700;
-            color: #f1f5f9;
-        }
-        .info-cell.hi .info-val { color: #38bdf8; }
+input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+}
 
-        .info-lbl {
-            font-size: 0.65rem;
-            color: #94a3b8;
-            margin-top: 3px;
-            line-height: 1.3;
-        }
+.unit { font-size: 0.68rem; color: var(--dim); min-width: 20px; }
 
-        /* ── Warning ─────────────────────────────────────────────────────── */
-        .warning {
-            background: rgba(239,68,68,0.08);
-            border: 1px solid #ef4444;
-            border-radius: 8px;
-            padding: 9px 12px;
-            font-size: 0.75rem;
-            color: #fca5a5;
-            display: none;
-        }
-        .warning.show { display: block; }
+/* ── Segmented control ───────────────────────────────────────────────────────── */
+.seg-ctrl {
+    display: flex;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px;
+    gap: 2px;
+    margin-bottom: 10px;
+}
+.seg-ctrl.inline { margin-bottom: 0; }
+.seg-opt { flex: 1; }
+.seg-opt input[type="radio"] { display: none; }
+.seg-opt span {
+    display: block;
+    text-align: center;
+    padding: 4px 3px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    border-radius: 4px;
+    cursor: pointer;
+    color: var(--dim);
+    transition: background 0.15s, color 0.15s;
+    user-select: none;
+    white-space: nowrap;
+}
+.seg-opt input[type="radio"]:checked + span { background: var(--accent); color: #fff; }
 
-        .footnote {
-            font-size: 0.62rem;
-            color: #475569;
-            text-align: center;
-            padding-top: 4px;
-        }
+/* ── Paludarium section ──────────────────────────────────────────────────────── */
+#paluSection { display: none; margin-top: 8px; padding-top: 8px; border-top: 1px solid #1e3a4a; }
 
-        /* ── Canvas ──────────────────────────────────────────────────────── */
-        #viewport {
-            flex: 1;
-            position: relative;
-            overflow: hidden;
-        }
+.auto-tag {
+    font-size: 0.58rem;
+    color: #34d399;
+    background: rgba(52,211,153,0.1);
+    border: 1px solid rgba(52,211,153,0.35);
+    border-radius: 4px;
+    padding: 1px 4px;
+    white-space: nowrap;
+}
 
-        canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-        }
+/* ── Warning ─────────────────────────────────────────────────────────────────── */
+.warning {
+    background: rgba(239,68,68,0.08);
+    border: 1px solid #ef4444;
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 0.72rem;
+    color: #fca5a5;
+    display: none;
+}
+.warning.show { display: block; }
 
-        .hint {
-            position: absolute;
-            bottom: 12px;
-            right: 14px;
-            background: rgba(15,23,42,0.78);
-            border: 1px solid #334155;
-            border-radius: 8px;
-            padding: 7px 12px;
-            font-size: 0.7rem;
-            color: #64748b;
-            pointer-events: none;
-            backdrop-filter: blur(6px);
-        }
-    </style>
+/* ── Info grid ───────────────────────────────────────────────────────────────── */
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+.info-cell {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 6px;
+    text-align: center;
+}
+.info-cell.hi { background: #0c2a3a; border-color: var(--accent); }
+.info-val { font-size: 0.95rem; font-weight: 700; color: #f1f5f9; }
+.info-cell.hi .info-val { color: var(--accent2); }
+.info-lbl { font-size: 0.6rem; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+
+/* ── Decoration palette ──────────────────────────────────────────────────────── */
+.deco-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+
+.deco-btn {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 4px;
+    cursor: pointer;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.65rem;
+    font-weight: 500;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+.deco-btn:hover { border-color: var(--accent); color: var(--accent2); }
+.deco-btn .dico { font-size: 1.3rem; }
+
+/* ── Viewport ─────────────────────────────────────────────────────────────────── */
+#viewport {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+}
+
+canvas { display: block; width: 100%; height: 100%; }
+
+.hint {
+    position: absolute;
+    bottom: 10px;
+    right: 12px;
+    background: rgba(15,23,42,0.78);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 0.65rem;
+    color: var(--dim);
+    pointer-events: none;
+    backdrop-filter: blur(6px);
+    line-height: 1.6;
+}
+
+/* ── Right panel ─────────────────────────────────────────────────────────────── */
+#right-panel {
+    width: var(--right-w);
+    min-width: var(--right-w);
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.rp-hdr {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.64rem;
+    font-weight: 700;
+    color: var(--accent2);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    flex-shrink: 0;
+}
+
+#rp-info {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+}
+
+#rp-props {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+}
+
+.rp-empty {
+    color: var(--dim);
+    font-size: 0.72rem;
+    line-height: 1.6;
+    text-align: center;
+    margin-top: 20px;
+}
+
+.prop-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+.prop-label { color: var(--muted); font-size: 0.75rem; }
+
+.btn-danger {
+    width: 100%;
+    margin-top: 10px;
+    padding: 7px;
+    background: rgba(239,68,68,0.12);
+    border: 1px solid rgba(239,68,68,0.4);
+    border-radius: 6px;
+    color: #fca5a5;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.btn-danger:hover { background: rgba(239,68,68,0.22); }
+
+.sel-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+}
+
+/* ── Bottom bar ──────────────────────────────────────────────────────────────── */
+#bottom-bar {
+    height: var(--footer-h);
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.bar-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 8px;
+    border-right: 1px solid var(--border);
+}
+.bar-group:last-child { border-right: none; margin-left: auto; }
+
+.bar-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    font-size: 0.73rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+    white-space: nowrap;
+}
+.bar-btn:hover { border-color: var(--accent); color: var(--accent2); }
+.bar-btn:disabled { opacity: 0.35; cursor: default; pointer-events: none; }
+.bar-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+.bar-btn.primary:hover { background: #0284c7; border-color: #0284c7; }
+
+#updateBtn {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    padding: 6px 14px;
+}
+#updateBtn:hover { background: #0284c7; }
+
+.footnote { font-size: 0.6rem; color: var(--dim); text-align: center; padding-top: 6px; }
+</style>
 </head>
 <body>
 
-<!-- ── Sidebar ────────────────────────────────────────────────────────────── -->
-<div id="sidebar">
+<!-- ── Header ────────────────────────────────────────────────────────────────── -->
+<header>
     <h1>Aquarium Builder 3D</h1>
+    <p>Planejador de aquários e paludários</p>
+</header>
 
-    <div class="card">
-        <div class="card-title">Mesa / Suporte</div>
-        <div class="field">
-            <span class="field-label">Comprimento</span>
-            <div class="field-right">
-                <input type="number" id="mesaComp" value="120" min="10" max="1000">
-                <span class="unit">cm</span>
-            </div>
-        </div>
-        <div class="field">
-            <span class="field-label">Largura</span>
-            <div class="field-right">
-                <input type="number" id="mesaLarg" value="50" min="10" max="500">
-                <span class="unit">cm</span>
-            </div>
-        </div>
-        <div class="field">
-            <span class="field-label">Altura</span>
-            <div class="field-right">
-                <input type="number" id="mesaAltu" value="70" min="10" max="300">
-                <span class="unit">cm</span>
-            </div>
-        </div>
-        <div class="field">
-            <span class="field-label">Espessura MDF</span>
-            <div class="field-right">
-                <input type="number" id="mesaMDF" value="18" min="9" max="30">
-                <span class="unit">mm</span>
-            </div>
-        </div>
+<!-- ── Main ──────────────────────────────────────────────────────────────────── -->
+<div id="main">
+
+<!-- ── Left panel ────────────────────────────────────────────────────────────── -->
+<aside id="left-panel">
+    <div class="tab-bar">
+        <button class="tab-btn active" data-tab="tanque">Tanque</button>
+        <button class="tab-btn" data-tab="suporte">Suporte</button>
+        <button class="tab-btn" data-tab="ambiente">Ambiente</button>
+        <button class="tab-btn" data-tab="decoracao">Decoração</button>
     </div>
 
-    <div class="card">
-        <div class="card-title">Tanque</div>
+    <!-- Tab: Tanque -->
+    <div class="tab-pane active" id="tab-tanque">
+        <div class="card">
+            <div class="card-title">Tipo de tanque</div>
+            <div class="seg-ctrl">
+                <label class="seg-opt">
+                    <input type="radio" name="tipoTanque" value="aquario" id="tipoAquario" checked>
+                    <span>Aquário</span>
+                </label>
+                <label class="seg-opt">
+                    <input type="radio" name="tipoTanque" value="paludario" id="tipoPaludario">
+                    <span>Paludário</span>
+                </label>
+            </div>
 
-        <div class="seg-ctrl">
-            <label class="seg-opt">
-                <input type="radio" name="tipoTanque" value="aquario" id="tipoAquario" checked>
-                <span>Aquário</span>
-            </label>
-            <label class="seg-opt">
-                <input type="radio" name="tipoTanque" value="paludario" id="tipoPaludario">
-                <span>Paludário</span>
-            </label>
-        </div>
-
-        <div class="field">
-            <span class="field-label">Comprimento</span>
-            <div class="field-right">
-                <input type="number" id="aquaComp" value="100" min="10" max="1000">
-                <span class="unit">cm</span>
-            </div>
-        </div>
-        <div class="field">
-            <span class="field-label">Largura</span>
-            <div class="field-right">
-                <input type="number" id="aquaLarg" value="40" min="10" max="500">
-                <span class="unit">cm</span>
-            </div>
-        </div>
-        <div class="field">
-            <span class="field-label">Altura</span>
-            <div class="field-right">
-                <input type="number" id="aquaAltu" value="50" min="10" max="300">
-                <span class="unit">cm</span>
-            </div>
-        </div>
-        <div class="field">
-            <span class="field-label">Espessura do vidro</span>
-            <div class="field-right">
-                <span class="auto-tag" id="autoTag">AUTO</span>
-                <input type="number" id="aquaVidro" value="8" min="3" max="25">
-                <span class="unit">mm</span>
-            </div>
-        </div>
-
-        <!-- Opções exclusivas do paludário -->
-        <div id="paluSection">
             <div class="field">
-                <span class="field-label">Área aquática</span>
+                <span class="field-label">Comprimento</span>
                 <div class="field-right">
-                    <input type="number" id="paluWater" value="20" min="5" max="200">
+                    <input type="number" id="aquaComp" value="100" min="10" max="1000">
                     <span class="unit">cm</span>
                 </div>
             </div>
             <div class="field">
-                <span class="field-label">Tipo de porta</span>
+                <span class="field-label">Largura</span>
                 <div class="field-right">
-                    <div class="seg-ctrl inline">
-                        <label class="seg-opt">
-                            <input type="radio" name="tipoPorta" value="sliding" checked>
-                            <span>Correr</span>
-                        </label>
-                        <label class="seg-opt">
-                            <input type="radio" name="tipoPorta" value="hinged">
-                            <span>Dobradiça</span>
-                        </label>
+                    <input type="number" id="aquaLarg" value="40" min="10" max="500">
+                    <span class="unit">cm</span>
+                </div>
+            </div>
+            <div class="field">
+                <span class="field-label">Altura</span>
+                <div class="field-right">
+                    <input type="number" id="aquaAltu" value="50" min="10" max="300">
+                    <span class="unit">cm</span>
+                </div>
+            </div>
+            <div class="field">
+                <span class="field-label">Espessura vidro</span>
+                <div class="field-right">
+                    <span class="auto-tag" id="autoTag">AUTO</span>
+                    <input type="number" id="aquaVidro" value="8" min="3" max="25">
+                    <span class="unit">mm</span>
+                </div>
+            </div>
+
+            <div id="paluSection">
+                <div class="field">
+                    <span class="field-label">Área aquática</span>
+                    <div class="field-right">
+                        <input type="number" id="paluWater" value="20" min="5" max="200">
+                        <span class="unit">cm</span>
+                    </div>
+                </div>
+                <div class="field">
+                    <span class="field-label">Tipo de porta</span>
+                    <div class="field-right">
+                        <div class="seg-ctrl inline">
+                            <label class="seg-opt">
+                                <input type="radio" name="tipoPorta" value="sliding" checked>
+                                <span>Correr</span>
+                            </label>
+                            <label class="seg-opt">
+                                <input type="radio" name="tipoPorta" value="hinged">
+                                <span>Dobradiça</span>
+                            </label>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
 
-    <div class="card">
-        <div class="card-title">Ambiente</div>
-        <div class="field">
-            <span class="field-label">Cor das paredes</span>
-            <input type="color" id="wallColor" value="#c8b59a">
+        <div class="card">
+            <div class="card-title">Nível de água</div>
+            <div class="field">
+                <span class="field-label">Enchimento</span>
+                <span id="waterPctLbl" style="color:var(--accent2);font-weight:600;">90%</span>
+            </div>
+            <input type="range" id="waterPct" min="30" max="98" value="90">
+        </div>
+
+        <div id="sizeWarn" class="warning">Aquário maior que a mesa! Verifique as dimensões.</div>
+
+        <div class="card">
+            <div class="card-title">Informações</div>
+            <div class="info-grid" id="infoGrid"></div>
+            <div class="footnote">Valores estimados para fins de planejamento.</div>
         </div>
     </div>
 
-    <div id="sizeWarn" class="warning">
-        Aquário maior que a mesa! Verifique as dimensões.
+    <!-- Tab: Suporte -->
+    <div class="tab-pane" id="tab-suporte">
+        <div class="card">
+            <div class="card-title">Mesa / Suporte</div>
+            <div class="field">
+                <span class="field-label">Comprimento</span>
+                <div class="field-right">
+                    <input type="number" id="mesaComp" value="120" min="10" max="1000">
+                    <span class="unit">cm</span>
+                </div>
+            </div>
+            <div class="field">
+                <span class="field-label">Largura</span>
+                <div class="field-right">
+                    <input type="number" id="mesaLarg" value="50" min="10" max="500">
+                    <span class="unit">cm</span>
+                </div>
+            </div>
+            <div class="field">
+                <span class="field-label">Altura</span>
+                <div class="field-right">
+                    <input type="number" id="mesaAltu" value="70" min="10" max="300">
+                    <span class="unit">cm</span>
+                </div>
+            </div>
+            <div class="field">
+                <span class="field-label">Espessura MDF</span>
+                <div class="field-right">
+                    <input type="number" id="mesaMDF" value="18" min="9" max="30">
+                    <span class="unit">mm</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Cor do móvel</div>
+            <div class="field">
+                <span class="field-label">Madeira principal</span>
+                <input type="color" id="standColor" value="#7a5230">
+            </div>
+            <div class="field">
+                <span class="field-label">Detalhe escuro</span>
+                <input type="color" id="standColorDark" value="#4e3010">
+            </div>
+        </div>
     </div>
 
-    <button id="updateBtn" onclick="window._update()">Atualizar Visualização</button>
+    <!-- Tab: Ambiente -->
+    <div class="tab-pane" id="tab-ambiente">
+        <div class="card">
+            <div class="card-title">Preset de ambiente</div>
+            <div class="seg-ctrl">
+                <label class="seg-opt">
+                    <input type="radio" name="roomPreset" value="sala" checked>
+                    <span>Sala</span>
+                </label>
+                <label class="seg-opt">
+                    <input type="radio" name="roomPreset" value="quarto">
+                    <span>Quarto</span>
+                </label>
+                <label class="seg-opt">
+                    <input type="radio" name="roomPreset" value="escritorio">
+                    <span>Escritório</span>
+                </label>
+            </div>
+        </div>
 
-    <div class="card">
-        <div class="card-title">Informações</div>
-        <div class="info-grid" id="infoGrid"></div>
+        <div class="card">
+            <div class="card-title">Paredes e teto</div>
+            <div class="field">
+                <span class="field-label">Cor das paredes</span>
+                <input type="color" id="wallColor" value="#c8b59a">
+            </div>
+            <div class="field">
+                <span class="field-label">Cor do teto</span>
+                <input type="color" id="ceilColor" value="#f0ebe0">
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Piso</div>
+            <div class="seg-ctrl">
+                <label class="seg-opt">
+                    <input type="radio" name="floorType" value="parquet" checked>
+                    <span>Parquet</span>
+                </label>
+                <label class="seg-opt">
+                    <input type="radio" name="floorType" value="azulejo">
+                    <span>Azulejo</span>
+                </label>
+                <label class="seg-opt">
+                    <input type="radio" name="floorType" value="carpete">
+                    <span>Carpete</span>
+                </label>
+            </div>
+            <div class="field">
+                <span class="field-label">Cor do piso</span>
+                <input type="color" id="floorColor" value="#5a3e24">
+            </div>
+        </div>
     </div>
 
-    <div class="footnote">Valores estimados para fins de planejamento.</div>
-</div>
+    <!-- Tab: Decoração -->
+    <div class="tab-pane" id="tab-decoracao">
+        <div class="card">
+            <div class="card-title">Adicionar elemento</div>
+            <p style="font-size:0.68rem;color:var(--dim);margin-bottom:8px;">Clique para adicionar. Clique no elemento 3D para selecionar.</p>
+            <div class="deco-grid">
+                <button class="deco-btn" data-deco="rock_sm">
+                    <span class="dico">🪨</span>Pedra P.
+                </button>
+                <button class="deco-btn" data-deco="rock_lg">
+                    <span class="dico">🗿</span>Pedra G.
+                </button>
+                <button class="deco-btn" data-deco="plant">
+                    <span class="dico">🌿</span>Planta
+                </button>
+                <button class="deco-btn" data-deco="wood">
+                    <span class="dico">🪵</span>Tronco
+                </button>
+                <button class="deco-btn" data-deco="filter">
+                    <span class="dico">⚙️</span>Filtro
+                </button>
+                <button class="deco-btn" data-deco="heater">
+                    <span class="dico">🌡️</span>Aquecedor
+                </button>
+            </div>
+        </div>
 
-<!-- ── 3D Viewport ─────────────────────────────────────────────────────────── -->
+        <div class="card" id="decoListCard">
+            <div class="card-title">Elementos (<span id="decoCount">0</span>)</div>
+            <div id="decoList" style="display:flex;flex-direction:column;gap:4px;max-height:180px;overflow-y:auto;"></div>
+        </div>
+    </div>
+</aside>
+
+<!-- ── 3D Viewport ────────────────────────────────────────────────────────────── -->
 <div id="viewport">
     <canvas id="c"></canvas>
-    <div class="hint">Arrastar — rotacionar &nbsp;|&nbsp; Scroll — zoom &nbsp;|&nbsp; Botão dir. — mover</div>
+    <div class="hint">Arrastar — rotacionar &nbsp;|&nbsp; Scroll — zoom &nbsp;|&nbsp; Botão dir. — mover<br>Clique em deco — selecionar</div>
 </div>
 
-<!-- ── Three.js (ES module + importmap) ───────────────────────────────────── -->
+<!-- ── Right panel ────────────────────────────────────────────────────────────── -->
+<aside id="right-panel">
+    <div class="rp-hdr">Propriedades</div>
+    <div id="rp-info"></div>
+    <div id="rp-props">
+        <div class="rp-empty">Selecione um elemento 3D ou adicione decorações para ver as propriedades.</div>
+    </div>
+</aside>
+
+</div><!-- #main -->
+
+<!-- ── Bottom bar ─────────────────────────────────────────────────────────────── -->
+<div id="bottom-bar">
+    <div class="bar-group">
+        <button class="bar-btn" id="undoBtn" disabled onclick="undo()">↩ Desfazer</button>
+        <button class="bar-btn" id="redoBtn" disabled onclick="redo()">↪ Refazer</button>
+    </div>
+    <div class="bar-group">
+        <button class="bar-btn" onclick="setCamView('front')">Vista Frontal</button>
+        <button class="bar-btn" onclick="setCamView('side')">Lateral</button>
+        <button class="bar-btn" onclick="setCamView('top')">Topo</button>
+        <button class="bar-btn" onclick="setCamView('iso')">Isométrica</button>
+    </div>
+    <div class="bar-group">
+        <button class="bar-btn" id="updateBtn" onclick="window._update()">▶ Atualizar</button>
+    </div>
+    <div class="bar-group">
+        <button class="bar-btn" onclick="saveProject()">💾 Salvar</button>
+        <button class="bar-btn primary" onclick="exportImage()">📷 Exportar</button>
+    </div>
+</div>
+
+<!-- ── Three.js ───────────────────────────────────────────────────────────────── -->
 <script type="importmap">
 {
     "imports": {
@@ -405,7 +719,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 // ── Renderer ──────────────────────────────────────────────────────────────────
 const canvas = document.getElementById('c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -443,51 +757,36 @@ const fill = new THREE.DirectionalLight(0x3a5580, 0.7);
 fill.position.set(-120, 80, -180);
 scene.add(fill);
 
-// ── Floor ─────────────────────────────────────────────────────────────────────
+// ── Persistent materials ──────────────────────────────────────────────────────
 const floorMat = new THREE.MeshStandardMaterial({ color: 0x5a3e24, roughness: 0.88 });
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(8000, 8000), floorMat);
 floor.rotation.x = -Math.PI / 2;
 floor.receiveShadow = true;
 scene.add(floor);
 
-// ── Materials ─────────────────────────────────────────────────────────────────
 const M = {
-    wood: new THREE.MeshStandardMaterial({ color: 0x7a5230, roughness: 0.72, metalness: 0.0 }),
-    woodDark: new THREE.MeshStandardMaterial({ color: 0x4e3010, roughness: 0.82, metalness: 0.0 }),
-    frame: new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.4, metalness: 0.6 }),
-    handle: new THREE.MeshStandardMaterial({ color: 0xc0bdb8, roughness: 0.18, metalness: 0.92 }),
+    wood:     new THREE.MeshStandardMaterial({ color: 0x7a5230, roughness: 0.72 }),
+    woodDark: new THREE.MeshStandardMaterial({ color: 0x4e3010, roughness: 0.82 }),
+    frame:    new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.4, metalness: 0.6 }),
+    handle:   new THREE.MeshStandardMaterial({ color: 0xc0bdb8, roughness: 0.18, metalness: 0.92 }),
     glass: new THREE.MeshPhysicalMaterial({
-        color: 0xb8d8f0,
-        transparent: true,
-        opacity: 0.16,
-        roughness: 0.0,
-        metalness: 0.0,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-        renderOrder: 2,
+        color: 0xb8d8f0, transparent: true, opacity: 0.16, roughness: 0, metalness: 0,
+        side: THREE.DoubleSide, depthWrite: false, renderOrder: 2,
     }),
     water: new THREE.MeshPhysicalMaterial({
-        color: 0x0d5c82,
-        transparent: true,
-        opacity: 0.52,
-        roughness: 0.04,
-        metalness: 0.0,
-        depthWrite: false,
-        renderOrder: 1,
+        color: 0x0d5c82, transparent: true, opacity: 0.52, roughness: 0.04, metalness: 0,
+        depthWrite: false, renderOrder: 1,
     }),
 };
 
-// ── Paludarium materials ──────────────────────────────────────────────────────
 const M_palu = {
-    substrate: new THREE.MeshStandardMaterial({ color: 0x2a1608, roughness: 0.95, metalness: 0 }),
-    screen:    new THREE.MeshStandardMaterial({ color: 0x1a1a1a, transparent: true, opacity: 0.52, roughness: 0.7, metalness: 0.4 }),
+    screen: new THREE.MeshStandardMaterial({ color: 0x1a1a1a, transparent: true, opacity: 0.52, roughness: 0.7, metalness: 0.4 }),
 };
 
-// ── Room materials (persistent — geometry rebuilds, material color persists) ──
 const wallMat = new THREE.MeshStandardMaterial({ color: 0xc8b59a, roughness: 0.88, side: THREE.DoubleSide });
 const ceilMat = new THREE.MeshStandardMaterial({ color: 0xf0ebe0, roughness: 0.9,  side: THREE.DoubleSide });
 
-// ── Scene group (rebuilt on each update) ─────────────────────────────────────
+// ── Scene group ───────────────────────────────────────────────────────────────
 let grp = new THREE.Group();
 scene.add(grp);
 
@@ -507,7 +806,308 @@ function mk(w, h, d, mat, x, y, z, shadow = true) {
     return m;
 }
 
-// ── Room ──────────────────────────────────────────────────────────────────────
+// ── Decoration system ─────────────────────────────────────────────────────────
+let decoGroup = new THREE.Group();
+scene.add(decoGroup);
+
+let decoItems = [];   // {id, type, x, z, color, scale}
+let nextDecoId = 1;
+let selectedId = null;
+let selectionHelper = null;
+
+const DECO_TYPES = {
+    rock_sm:  { label: 'Pedra P.',   color: 0x8a7a6a, scale: 1.0 },
+    rock_lg:  { label: 'Pedra G.',   color: 0x6e5e50, scale: 1.8 },
+    plant:    { label: 'Planta',     color: 0x2d6e3e, scale: 1.0 },
+    wood:     { label: 'Tronco',     color: 0x5a3818, scale: 1.0 },
+    filter:   { label: 'Filtro',     color: 0x2a3a4a, scale: 1.0 },
+    heater:   { label: 'Aquecedor',  color: 0x3a3a3a, scale: 1.0 },
+};
+
+let currentTankDims = null; // {yBase, z0, C, L, A, totalH, span}
+
+function createDecoMesh(d) {
+    const s  = d.scale || 1;
+    const col = d.color || DECO_TYPES[d.type].color;
+    const mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.7 });
+    let mesh;
+
+    if (d.type === 'plant') {
+        const grpP = new THREE.Group();
+        const stemMat = new THREE.MeshStandardMaterial({ color: 0x1a4a22, roughness: 0.9 });
+        const stem = new THREE.Mesh(new THREE.BoxGeometry(1 * s, 12 * s, 1 * s), stemMat);
+        stem.position.y = 6 * s;
+        grpP.add(stem);
+        const leafMat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.7, transparent: true, opacity: 0.85 });
+        for (let i = 0; i < 3; i++) {
+            const leaf = new THREE.Mesh(new THREE.BoxGeometry(7 * s, 1.2 * s, 4 * s), leafMat);
+            leaf.position.set((i % 2 === 0 ? 1 : -1) * 2 * s, (4 + i * 3.5) * s, 0);
+            leaf.rotation.z = (i % 2 === 0 ? 0.4 : -0.4);
+            grpP.add(leaf);
+        }
+        mesh = grpP;
+    } else if (d.type === 'heater') {
+        const grpH = new THREE.Group();
+        const tube = new THREE.Mesh(new THREE.BoxGeometry(2 * s, 15 * s, 2 * s), mat);
+        tube.position.y = 7.5 * s;
+        grpH.add(tube);
+        const capMat = new THREE.MeshStandardMaterial({ color: 0xff4422, roughness: 0.3, metalness: 0.5 });
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(3 * s, 3 * s, 3 * s), capMat);
+        cap.position.y = 16 * s;
+        grpH.add(cap);
+        mesh = grpH;
+    } else if (d.type === 'filter') {
+        const grpF = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.BoxGeometry(6 * s, 14 * s, 4 * s), mat);
+        body.position.y = 7 * s;
+        grpF.add(body);
+        const tubeMat = new THREE.MeshStandardMaterial({ color: 0x888, roughness: 0.5 });
+        const tube = new THREE.Mesh(new THREE.BoxGeometry(1.2 * s, 10 * s, 1.2 * s), tubeMat);
+        tube.position.set(3.5 * s, 12 * s, 0);
+        grpF.add(tube);
+        mesh = grpF;
+    } else if (d.type === 'wood') {
+        const g = new THREE.BoxGeometry(18 * s, 3 * s, 5 * s);
+        mesh = new THREE.Mesh(g, mat);
+        mesh.position.y = 1.5 * s;
+        mesh.rotation.y = (d.rotY || 0);
+    } else {
+        // rocks
+        const sz = d.type === 'rock_lg' ? [10 * s, 7 * s, 8 * s] : [5 * s, 4 * s, 5 * s];
+        mesh = new THREE.Mesh(new THREE.BoxGeometry(...sz), mat);
+        mesh.position.y = sz[1] / 2;
+    }
+
+    return mesh;
+}
+
+function rebuildDecos(yBase, z0, C, L) {
+    decoGroup.traverse(o => { if (o.isMesh) o.geometry.dispose(); });
+    while (decoGroup.children.length) decoGroup.remove(decoGroup.children[0]);
+    if (selectionHelper) { scene.remove(selectionHelper); selectionHelper = null; }
+
+    const innerHalfC = C / 2 - 4;
+    const innerHalfL = L / 2 - 4;
+
+    decoItems.forEach(d => {
+        const mesh = createDecoMesh(d);
+        const cx = Math.max(-innerHalfC, Math.min(innerHalfC, d.x));
+        const cz = Math.max(z0 - innerHalfL, Math.min(z0 + innerHalfL, d.z));
+        mesh.position.x = cx;
+        mesh.position.z = cz;
+        if (!mesh.isGroup) mesh.position.y = yBase;
+        else { mesh.position.y = yBase; }
+        mesh.userData.decoId = d.id;
+        decoGroup.add(mesh);
+    });
+
+    if (selectedId !== null) {
+        const sel = decoGroup.children.find(m => m.userData.decoId === selectedId);
+        if (sel) {
+            selectionHelper = new THREE.BoxHelper(sel, 0x38bdf8);
+            scene.add(selectionHelper);
+        }
+    }
+
+    syncDecoList();
+    syncUndoRedo();
+}
+
+function addDeco(type) {
+    if (!currentTankDims) { alert('Atualize a visualização primeiro.'); return; }
+    pushHistory();
+    const { C, L, z0 } = currentTankDims;
+    const spread = Math.min(C / 2 - 5, 30);
+    const d = {
+        id: nextDecoId++,
+        type,
+        x:  (Math.random() - 0.5) * spread * 2,
+        z:  z0 + (Math.random() - 0.5) * Math.min(L - 10, 50),
+        color: DECO_TYPES[type].color,
+        scale: DECO_TYPES[type].scale,
+        rotY: Math.random() * Math.PI * 2,
+    };
+    decoItems.push(d);
+    rebuildDecos(currentTankDims.yBase, z0, C, L);
+    selectDeco(d.id);
+}
+
+function removeDeco(id) {
+    pushHistory();
+    decoItems = decoItems.filter(d => d.id !== id);
+    if (selectedId === id) { selectedId = null; renderPropsPanel(null); }
+    const { yBase, z0, C, L } = currentTankDims;
+    rebuildDecos(yBase, z0, C, L);
+}
+
+function selectDeco(id) {
+    selectedId = id;
+    if (selectionHelper) { scene.remove(selectionHelper); selectionHelper = null; }
+    const sel = decoGroup.children.find(m => m.userData.decoId === id);
+    if (sel) {
+        selectionHelper = new THREE.BoxHelper(sel, 0x38bdf8);
+        scene.add(selectionHelper);
+    }
+    renderPropsPanel(decoItems.find(d => d.id === id));
+    syncDecoList();
+}
+
+function deselectDeco() {
+    selectedId = null;
+    if (selectionHelper) { scene.remove(selectionHelper); selectionHelper = null; }
+    renderPropsPanel(null);
+    syncDecoList();
+}
+
+function renderPropsPanel(d) {
+    const rp = document.getElementById('rp-props');
+    if (!d) {
+        rp.innerHTML = '<div class="rp-empty">Selecione um elemento 3D ou adicione decorações para ver as propriedades.</div>';
+        return;
+    }
+    const info = DECO_TYPES[d.type];
+    rp.innerHTML = `
+        <div class="sel-name">${info.label}</div>
+        <div class="prop-row">
+            <span class="prop-label">Posição X</span>
+            <input type="number" style="width:70px" value="${d.x.toFixed(1)}" id="prop-x">
+        </div>
+        <div class="prop-row">
+            <span class="prop-label">Posição Z</span>
+            <input type="number" style="width:70px" value="${d.z.toFixed(1)}" id="prop-z">
+        </div>
+        <div class="prop-row">
+            <span class="prop-label">Escala</span>
+            <input type="number" style="width:70px" step="0.1" min="0.2" max="4" value="${d.scale.toFixed(1)}" id="prop-scale">
+        </div>
+        <div class="prop-row">
+            <span class="prop-label">Cor</span>
+            <input type="color" value="${'#' + d.color.toString(16).padStart(6, '0')}" id="prop-color">
+        </div>
+        <button class="btn-danger" onclick="window._removeSel()">🗑 Remover elemento</button>
+    `;
+
+    const applyProp = () => {
+        const nx = parseFloat(document.getElementById('prop-x').value);
+        const nz = parseFloat(document.getElementById('prop-z').value);
+        const ns = parseFloat(document.getElementById('prop-scale').value);
+        const nc = parseInt(document.getElementById('prop-color').value.slice(1), 16);
+        if (!isNaN(nx)) d.x = nx;
+        if (!isNaN(nz)) d.z = nz;
+        if (!isNaN(ns) && ns > 0) d.scale = ns;
+        d.color = nc;
+        const { yBase, z0, C, L } = currentTankDims;
+        rebuildDecos(yBase, z0, C, L);
+        selectDeco(d.id);
+    };
+
+    ['prop-x','prop-z','prop-scale'].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', applyProp);
+    });
+    document.getElementById('prop-color')?.addEventListener('input', applyProp);
+}
+
+window._removeSel = function() {
+    if (selectedId !== null) removeDeco(selectedId);
+};
+
+function syncDecoList() {
+    const list = document.getElementById('decoList');
+    document.getElementById('decoCount').textContent = decoItems.length;
+    list.innerHTML = decoItems.map(d => {
+        const info = DECO_TYPES[d.type];
+        const sel = d.id === selectedId;
+        return `<div style="display:flex;align-items:center;justify-content:space-between;padding:4px 6px;border-radius:5px;background:${sel ? 'rgba(14,165,233,0.15)' : 'transparent'};border:1px solid ${sel ? 'var(--accent)' : 'transparent'};cursor:pointer;" onclick="window._selDeco(${d.id})">
+            <span style="font-size:0.72rem;color:${sel ? 'var(--accent2)' : 'var(--muted)'};">${info.label} #${d.id}</span>
+            <button style="background:none;border:none;color:var(--dim);cursor:pointer;font-size:0.8rem;" onclick="event.stopPropagation();window._delDeco(${d.id})">✕</button>
+        </div>`;
+    }).join('');
+}
+
+window._selDeco = id => selectDeco(id);
+window._delDeco = id => removeDeco(id);
+
+// ── Undo / Redo ───────────────────────────────────────────────────────────────
+let undoStack = [];
+let redoStack = [];
+
+function snapItems() { return JSON.parse(JSON.stringify(decoItems)); }
+
+function pushHistory() {
+    undoStack.push(snapItems());
+    redoStack = [];
+    syncUndoRedo();
+}
+
+function restoreSnap(snap) {
+    decoItems = snap;
+    if (selectedId !== null && !decoItems.find(d => d.id === selectedId)) {
+        selectedId = null;
+        renderPropsPanel(null);
+    }
+    if (currentTankDims) {
+        const { yBase, z0, C, L } = currentTankDims;
+        rebuildDecos(yBase, z0, C, L);
+    }
+}
+
+function undo() {
+    if (!undoStack.length) return;
+    redoStack.push(snapItems());
+    restoreSnap(undoStack.pop());
+    syncUndoRedo();
+}
+
+function redo() {
+    if (!redoStack.length) return;
+    undoStack.push(snapItems());
+    restoreSnap(redoStack.pop());
+    syncUndoRedo();
+}
+
+function syncUndoRedo() {
+    document.getElementById('undoBtn').disabled = undoStack.length === 0;
+    document.getElementById('redoBtn').disabled = redoStack.length === 0;
+}
+
+window.undo = undo;
+window.redo = redo;
+
+// ── Raycasting ────────────────────────────────────────────────────────────────
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+let mouseDownPos = { x: 0, y: 0 };
+
+canvas.addEventListener('mousedown', e => {
+    mouseDownPos.x = e.clientX;
+    mouseDownPos.y = e.clientY;
+});
+
+canvas.addEventListener('click', e => {
+    const dx = e.clientX - mouseDownPos.x;
+    const dy = e.clientY - mouseDownPos.y;
+    if (Math.sqrt(dx*dx + dy*dy) > 5) return; // drag — ignore
+
+    const vp = document.getElementById('viewport');
+    const rect = vp.getBoundingClientRect();
+    mouse.x = ((e.clientX - rect.left) / rect.width)  *  2 - 1;
+    mouse.y = ((e.clientY - rect.top)  / rect.height) * -2 + 1;
+
+    raycaster.setFromCamera(mouse, camera);
+    const hits = raycaster.intersectObjects(decoGroup.children, true);
+
+    if (!hits.length) { deselectDeco(); return; }
+
+    let obj = hits[0].object;
+    while (obj.parent && obj.parent !== decoGroup) obj = obj.parent;
+    const id = obj.userData.decoId;
+    if (id !== undefined) {
+        if (id === selectedId) deselectDeco();
+        else selectDeco(id);
+    }
+});
+
+// ── 3D Building functions ─────────────────────────────────────────────────────
 function buildRoom(mC, mL, mA, aA, RD) {
     const RW = Math.max(mC * 4.2, 460);
     const RH = Math.max((mA + aA) * 2.6, 300);
@@ -520,9 +1120,9 @@ function buildRoom(mC, mL, mA, aA, RD) {
         grp.add(m);
     }
 
-    wall(RW, RH,  0,      RH/2, -RD/2);               // back
-    wall(RD, RH, -RW/2,  RH/2,  0,    Math.PI/2);     // left
-    wall(RD, RH,  RW/2,  RH/2,  0,   -Math.PI/2);     // right
+    wall(RW, RH,  0,     RH/2, -RD/2);
+    wall(RD, RH, -RW/2, RH/2,  0,    Math.PI/2);
+    wall(RD, RH,  RW/2, RH/2,  0,   -Math.PI/2);
 
     const ceil = new THREE.Mesh(new THREE.PlaneGeometry(RW, RD), ceilMat);
     ceil.position.set(0, RH, 0);
@@ -531,52 +1131,46 @@ function buildRoom(mC, mL, mA, aA, RD) {
     grp.add(ceil);
 }
 
-// ── Stand ─────────────────────────────────────────────────────────────────────
 function buildStand(C, L, A, mdf, z0 = 0) {
     const t = mdf / 10;
-
-    mk(C,       t, L,       M.wood,     0, A - t/2, z0);
-    mk(C,       t, L,       M.wood,     0, t/2,     z0);
-    mk(t, A - 2*t, L,       M.wood,    -(C/2 - t/2), A/2, z0);
-    mk(t, A - 2*t, L,       M.wood,     (C/2 - t/2), A/2, z0);
-    mk(C,       A, t,       M.woodDark, 0, A/2, z0 - (L/2 - t/2));
-    mk(C - 2*t, t, L - t,  M.wood,     0, A * 0.42, z0);
+    mk(C,           t,         L,          M.wood,     0, A - t/2,           z0);
+    mk(C,           t,         L,          M.wood,     0, t/2,               z0);
+    mk(t,   A - 2*t,           L,          M.wood,    -(C/2 - t/2), A/2,     z0);
+    mk(t,   A - 2*t,           L,          M.wood,     (C/2 - t/2), A/2,     z0);
+    mk(C,           A,         t,          M.woodDark, 0, A/2,     z0 - (L/2 - t/2));
+    mk(C - 2*t,     t,         L - t,      M.wood,     0, A * 0.42,          z0);
 
     const doorW = (C - 3 * t) / 2;
     const doorH = A - 4 * t;
-    const doorY = A / 2;
     const doorZ = z0 + L / 2 + t * 0.4;
     const doorX = C / 4;
-    mk(doorW, doorH, t * 0.55, M.woodDark, -doorX, doorY, doorZ);
-    mk(doorW, doorH, t * 0.55, M.woodDark,  doorX, doorY, doorZ);
-
+    mk(doorW, doorH, t * 0.55, M.woodDark, -doorX, A/2, doorZ);
+    mk(doorW, doorH, t * 0.55, M.woodDark,  doorX, A/2, doorZ);
     const hd = t * 0.45;
-    mk(hd, hd, t * 1.4, M.handle, -doorX + doorW * 0.42, doorY, doorZ + t * 0.6);
-    mk(hd, hd, t * 1.4, M.handle,  doorX - doorW * 0.42, doorY, doorZ + t * 0.6);
+    mk(hd, hd, t * 1.4, M.handle, -doorX + doorW * 0.42, A/2, doorZ + t * 0.6);
+    mk(hd, hd, t * 1.4, M.handle,  doorX - doorW * 0.42, A/2, doorZ + t * 0.6);
 }
 
-// ── Aquarium ──────────────────────────────────────────────────────────────────
-function buildAquarium(C, L, A, gtMM, yBase, z0 = 0) {
+function buildAquarium(C, L, A, gtMM, yBase, z0 = 0, waterPct = 90) {
     const gt = gtMM / 10;
-
-    mk(C,          gt,        L,          M.glass, 0, yBase + gt / 2,         z0,          false);
-    mk(C,          A,         gt,         M.glass, 0, yBase + A / 2,     z0 + L/2 - gt/2,  false);
-    mk(C,          A,         gt,         M.glass, 0, yBase + A / 2,     z0 - L/2 + gt/2,  false);
-    mk(gt,         A,         L - 2 * gt, M.glass, -(C/2 - gt/2), yBase + A / 2, z0,       false);
-    mk(gt,         A,         L - 2 * gt, M.glass,  (C/2 - gt/2), yBase + A / 2, z0,       false);
+    mk(C,          gt,        L,          M.glass, 0, yBase + gt/2,          z0,               false);
+    mk(C,          A,         gt,         M.glass, 0, yBase + A/2,     z0 + L/2 - gt/2,         false);
+    mk(C,          A,         gt,         M.glass, 0, yBase + A/2,     z0 - L/2 + gt/2,         false);
+    mk(gt,         A,         L - 2*gt,   M.glass, -(C/2 - gt/2), yBase + A/2, z0,              false);
+    mk(gt,         A,         L - 2*gt,   M.glass,  (C/2 - gt/2), yBase + A/2, z0,              false);
 
     const r = 1.2;
     const topY = yBase + A;
-    [z0 + L/2, z0 - L/2].forEach(z => mk(C + r, r, r, M.frame, 0, topY,   z, false));
-    [-C/2, C/2].forEach(x =>          mk(r, r, L,   M.frame, x, topY,   z0, false));
-    [z0 + L/2, z0 - L/2].forEach(z => mk(C + r, r, r, M.frame, 0, yBase,  z, false));
-    [-C/2, C/2].forEach(x =>          mk(r, r, L,   M.frame, x, yBase,  z0, false));
+    [z0 + L/2, z0 - L/2].forEach(z => mk(C + r, r, r, M.frame, 0, topY,  z, false));
+    [-C/2, C/2].forEach(x =>          mk(r, r, L,   M.frame, x, topY,  z0, false));
+    [z0 + L/2, z0 - L/2].forEach(z => mk(C + r, r, r, M.frame, 0, yBase, z, false));
+    [-C/2, C/2].forEach(x =>          mk(r, r, L,   M.frame, x, yBase, z0, false));
 
-    const wC = C - 2 * gt;
-    const wL = L - 2 * gt;
-    const wH = (A - gt) * 0.9;
+    const wC = C - 2*gt;
+    const wL = L - 2*gt;
+    const wH = (A - gt) * (waterPct / 100);
     const water = new THREE.Mesh(new THREE.BoxGeometry(wC, wH, wL), M.water);
-    water.position.set(0, yBase + gt + wH / 2, z0);
+    water.position.set(0, yBase + gt + wH/2, z0);
     water.castShadow = false;
     grp.add(water);
 
@@ -585,86 +1179,64 @@ function buildAquarium(C, L, A, gtMM, yBase, z0 = 0) {
     grp.add(aqLight);
 }
 
-// ── Paludarium ────────────────────────────────────────────────────────────────
 function buildPaludarium(C, L, A, gtMM, yBase, waterH, doorType, z0 = 0) {
     const gt = gtMM / 10;
-    const frontZ = z0 + L / 2 - gt / 2;
+    const frontZ = z0 + L/2 - gt/2;
 
-    // Glass panels: bottom, back, left, right — sem painel frontal (substituído pelas portas)
-    mk(C,         gt,        L,          M.glass, 0,             yBase + gt / 2,        z0,             false); // bottom
-    mk(C,         A,         gt,         M.glass, 0,             yBase + A / 2,    z0 - L/2 + gt/2,     false); // back
-    mk(gt,        A,         L - 2*gt,   M.glass, -(C/2 - gt/2), yBase + A / 2,        z0,             false); // left
-    mk(gt,        A,         L - 2*gt,   M.glass,  (C/2 - gt/2), yBase + A / 2,        z0,             false); // right
+    mk(C,        gt,        L,          M.glass,  0,             yBase + gt/2,        z0,           false);
+    mk(C,        A,         gt,         M.glass,  0,             yBase + A/2,    z0 - L/2 + gt/2,   false);
+    mk(gt,       A,         L - 2*gt,   M.glass, -(C/2 - gt/2), yBase + A/2,         z0,           false);
+    mk(gt,       A,         L - 2*gt,   M.glass,  (C/2 - gt/2), yBase + A/2,         z0,           false);
+    mk(C - 2*gt, gt,        L - 2*gt,   M.glass,  0,             yBase + waterH,      z0,           false);
 
-    // Divisória horizontal na altura da área aquática
-    mk(C - 2*gt,  gt,  L - 2*gt,  M.glass, 0, yBase + waterH, z0, false);
-
-    // Água na seção aquática
     const wC = C - 2*gt, wL = L - 2*gt;
     const wH = Math.max(0, waterH - gt) * 0.9;
     if (wH > 0) {
         const water = new THREE.Mesh(new THREE.BoxGeometry(wC, wH, wL), M.water);
-        water.position.set(0, yBase + gt + wH / 2, z0);
+        water.position.set(0, yBase + gt + wH/2, z0);
         water.castShadow = false;
         grp.add(water);
     }
 
-    const landH = A - waterH;
-
-    // Portas frontais
     if (doorType === 'sliding') _slidingDoors(C, A, gt, yBase, frontZ);
     else                        _hingedDoors (C, A, gt, yBase, frontZ);
 
-    // Perfis de alumínio (rodapé, topo, divisória)
     const r = 1.2;
     [yBase, yBase + waterH, yBase + A].forEach(fy => {
         [z0 + L/2, z0 - L/2].forEach(fz => mk(C + r, r, r, M.frame, 0, fy, fz, false));
         [-C/2, C/2].forEach(fx =>            mk(r, r, L, M.frame, fx, fy, z0, false));
     });
 
-    // Tela no topo (representa a rede)
     const screen = new THREE.Mesh(
-        new THREE.BoxGeometry(C - 2*gt - r, 0.35, L - 2*gt - r),
-        M_palu.screen
+        new THREE.BoxGeometry(C - 2*gt - r, 0.35, L - 2*gt - r), M_palu.screen
     );
     screen.position.set(0, yBase + A + 0.18, z0);
     screen.castShadow = false;
     grp.add(screen);
 
-    // Luzes internas
     const aqL = new THREE.PointLight(0x38bdf8, 0.7, Math.max(C, L) * 2);
     aqL.position.set(0, yBase + waterH * 0.55, z0);
     grp.add(aqL);
     const terL = new THREE.PointLight(0x80ff60, 0.45, Math.max(C, L) * 2.2);
-    terL.position.set(0, yBase + waterH + landH * 0.6, z0);
+    terL.position.set(0, yBase + waterH + (A - waterH) * 0.6, z0);
     grp.add(terL);
 }
 
 function _slidingDoors(C, A, gt, yBase, frontZ) {
-    const ov  = 2;           // sobreposição central (cm)
-    const sep = gt + 1.5;    // separação entre trilhos
-    const pw  = C / 2 + ov; // largura de cada painel
-
-    // Painel esquerdo (trilho da frente)
+    const ov = 2, sep = gt + 1.5, pw = C/2 + ov;
     mk(pw, A, gt, M.glass, -(C/4 - ov/2), yBase + A/2, frontZ + sep/2, false);
-    // Painel direito (trilho de trás)
     mk(pw, A, gt, M.glass,  (C/4 - ov/2), yBase + A/2, frontZ - sep/2, false);
-
-    // Trilhos superior e inferior
     mk(C + 2, gt * 0.8, sep + gt, M.frame, 0, yBase + A + gt * 0.4, frontZ, false);
     mk(C + 2, gt * 0.8, sep + gt, M.frame, 0, yBase       - gt * 0.4, frontZ, false);
-
-    // Puxadores
     const hH = Math.min(A * 0.22, 12);
     mk(gt * 0.45, hH, gt * 1.6, M.handle,  (ov * 0.4), yBase + A/2, frontZ + sep/2 + gt, false);
     mk(gt * 0.45, hH, gt * 1.6, M.handle, -(ov * 0.4), yBase + A/2, frontZ - sep/2 - gt, false);
 }
 
 function _hingedDoors(C, A, gt, yBase, frontZ) {
-    const doorW    = C / 2 - gt;
-    const openAngle = Math.PI / 10; // 18° aberto
+    const doorW = C/2 - gt;
+    const openAngle = Math.PI / 10;
 
-    // Porta esquerda — dobradiça no lado esquerdo
     const lG = new THREE.Group();
     lG.position.set(-(C/2 - gt), yBase + A/2, frontZ);
     lG.rotation.y = openAngle;
@@ -673,7 +1245,6 @@ function _hingedDoors(C, A, gt, yBase, frontZ) {
     lG.add(lPane);
     grp.add(lG);
 
-    // Porta direita — dobradiça no lado direito
     const rG = new THREE.Group();
     rG.position.set(C/2 - gt, yBase + A/2, frontZ);
     rG.rotation.y = -openAngle;
@@ -682,15 +1253,12 @@ function _hingedDoors(C, A, gt, yBase, frontZ) {
     rG.add(rPane);
     grp.add(rG);
 
-    // Dobradiças (3 por lado)
     const hs = gt * 0.85;
     [0.2, 0.5, 0.8].forEach(f => {
         const hy = yBase + A * f;
-        mk(hs, hs * 2, hs * 1.3, M.frame, -(C/2 - gt * 0.5), hy, frontZ, false);
-        mk(hs, hs * 2, hs * 1.3, M.frame,  (C/2 - gt * 0.5), hy, frontZ, false);
+        mk(hs, hs*2, hs*1.3, M.frame, -(C/2 - gt * 0.5), hy, frontZ, false);
+        mk(hs, hs*2, hs*1.3, M.frame,  (C/2 - gt * 0.5), hy, frontZ, false);
     });
-
-    // Fecho magnético central
     mk(gt * 0.5, A * 0.04, gt * 1.5, M.handle, 0, yBase + A/2, frontZ, false);
 }
 
@@ -699,39 +1267,27 @@ function litragem(C, L, A, gt) {
     const g = gt / 10;
     return Math.max(0, (C - 2*g) * (L - 2*g) * (A - g)) / 1000;
 }
-
 function pesoVidro(C, L, A, gt) {
-    const g = gt / 1000; // mm → m
-    const c = C/100, l = L/100, a = A/100;
+    const g = gt / 1000, c = C/100, l = L/100, a = A/100;
     return (c*l + 2*c*a + 2*l*a) * g * 2500;
 }
-
 function pesoMesa(C, L, A, mdf) {
-    const t = mdf / 1000; // mm → m
-    const c = C/100, l = L/100, a = A/100;
-    // top, bottom, 2 sides, back, middle shelf
+    const t = mdf / 1000, c = C/100, l = L/100, a = A/100;
     return (2*c*l + 2*l*a + c*a + c*l) * t * 750;
 }
-
 function litragemPalu(C, L, waterH, gt) {
     const g = gt / 10;
     return Math.max(0, (C - 2*g) * (L - 2*g) * (waterH - g)) / 1000;
 }
-
 function pesoVidroPalu(C, L, A, gt) {
-    const g = gt / 1000;
-    const c = C/100, l = L/100, a = A/100;
-    // bottom + 4 sides + divisória
+    const g = gt / 1000, c = C/100, l = L/100, a = A/100;
     return (c*l + 2*c*a + 2*l*a + (c - 2*g)*(l - 2*g)) * g * 2500;
 }
-
 function pesoSubstrato(C, L, A, waterH, gt) {
     const g = gt / 10;
-    const landH = A - waterH;
-    const subH  = Math.min(landH * 0.28, 7) / 100; // m
-    return (C - 2*g)/100 * (L - 2*g)/100 * subH * 1200; // 1200 kg/m³
+    const subH = Math.min((A - waterH) * 0.28, 7) / 100;
+    return (C - 2*g)/100 * (L - 2*g)/100 * subH * 1200;
 }
-
 function autoGT(aquaA) {
     if (aquaA < 30) return 4;
     if (aquaA < 45) return 6;
@@ -740,52 +1296,41 @@ function autoGT(aquaA) {
     return 12;
 }
 
-// ── Info panel ────────────────────────────────────────────────────────────────
 function updateInfo(p) {
-    document.getElementById('sizeWarn').classList.toggle(
-        'show', p.aC > p.mC || p.aL > p.mL
-    );
-
+    document.getElementById('sizeWarn').classList.toggle('show', p.aC > p.mC || p.aL > p.mL);
     const mesa = pesoMesa(p.mC, p.mL, p.mA, p.mMDF);
     const m2   = (p.mC / 100) * (p.mL / 100);
     let rows;
-
     if (p.tipo === 'paludario') {
-        const litAq  = litragemPalu(p.aC, p.aL, p.paluW, p.aGT);
-        const agua   = litAq * 0.9;
-        const vidro  = pesoVidroPalu(p.aC, p.aL, p.aA, p.aGT);
-        const sub    = pesoSubstrato(p.aC, p.aL, p.aA, p.paluW, p.aGT);
-        const full   = vidro + agua + sub;
-        const total  = mesa + full;
+        const litAq = litragemPalu(p.aC, p.aL, p.paluW, p.aGT);
+        const agua  = litAq * 0.9;
+        const vidro = pesoVidroPalu(p.aC, p.aL, p.aA, p.aGT);
+        const sub   = pesoSubstrato(p.aC, p.aL, p.aA, p.paluW, p.aGT);
+        const full  = vidro + agua + sub;
         rows = [
-            { v: litAq.toFixed(0)  + ' L',  l: 'Litragem aquática' },
-            { v: agua.toFixed(0)   + ' L',  l: 'Volume de água (90%)' },
-            { v: vidro.toFixed(1)  + ' kg', l: 'Peso do vidro' },
-            { v: agua.toFixed(1)   + ' kg', l: 'Peso da água' },
-            { v: sub.toFixed(1)    + ' kg', l: 'Peso do substrato' },
-            { v: full.toFixed(1)   + ' kg', l: 'Paludário montado', hi: true },
-            { v: mesa.toFixed(1)   + ' kg', l: 'Peso da mesa' },
-            { v: total.toFixed(1)  + ' kg', l: 'Peso total no piso', hi: true },
-            { v: m2.toFixed(2)     + ' m²', l: 'Área ocupada pelo móvel' },
+            { v: litAq.toFixed(0) + ' L',  l: 'Litragem aquática' },
+            { v: agua.toFixed(0)  + ' L',  l: 'Volume de água (90%)' },
+            { v: vidro.toFixed(1) + ' kg', l: 'Peso do vidro' },
+            { v: sub.toFixed(1)   + ' kg', l: 'Substrato estimado' },
+            { v: full.toFixed(1)  + ' kg', l: 'Paludário montado', hi: true },
+            { v: (mesa + full).toFixed(1) + ' kg', l: 'Peso total', hi: true },
+            { v: m2.toFixed(2)    + ' m²', l: 'Área do móvel' },
         ];
     } else {
         const lit   = litragem(p.aC, p.aL, p.aA, p.aGT);
         const agua  = lit * 0.9;
         const vidro = pesoVidro(p.aC, p.aL, p.aA, p.aGT);
         const full  = vidro + agua;
-        const total = mesa + full;
         rows = [
             { v: lit.toFixed(0)   + ' L',  l: 'Litragem total' },
             { v: agua.toFixed(0)  + ' L',  l: 'Volume de água (90%)' },
             { v: vidro.toFixed(1) + ' kg', l: 'Peso do vidro' },
             { v: agua.toFixed(1)  + ' kg', l: 'Peso da água' },
             { v: full.toFixed(1)  + ' kg', l: 'Aquário cheio', hi: true },
-            { v: mesa.toFixed(1)  + ' kg', l: 'Peso da mesa' },
-            { v: total.toFixed(1) + ' kg', l: 'Peso total no piso', hi: true },
-            { v: m2.toFixed(2)    + ' m²', l: 'Área ocupada pelo móvel' },
+            { v: (mesa + full).toFixed(1) + ' kg', l: 'Peso total', hi: true },
+            { v: m2.toFixed(2)    + ' m²', l: 'Área do móvel' },
         ];
     }
-
     document.getElementById('infoGrid').innerHTML = rows.map(r =>
         `<div class="info-cell ${r.hi ? 'hi' : ''}">
             <div class="info-val">${r.v}</div>
@@ -794,43 +1339,180 @@ function updateInfo(p) {
     ).join('');
 }
 
-// ── Main update ───────────────────────────────────────────────────────────────
+// ── Right panel info ──────────────────────────────────────────────────────────
+function updateRpInfo(p) {
+    const lit = p.tipo === 'paludario'
+        ? litragemPalu(p.aC, p.aL, p.paluW, p.aGT)
+        : litragem(p.aC, p.aL, p.aA, p.aGT);
+    document.getElementById('rp-info').innerHTML = `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+            <div style="text-align:center;padding:6px;background:var(--bg);border-radius:6px;border:1px solid var(--border);">
+                <div style="font-size:1rem;font-weight:700;color:var(--accent2);">${lit.toFixed(0)}L</div>
+                <div style="font-size:0.6rem;color:var(--muted);">${p.tipo === 'paludario' ? 'Vol. aquático' : 'Litragem'}</div>
+            </div>
+            <div style="text-align:center;padding:6px;background:var(--bg);border-radius:6px;border:1px solid var(--border);">
+                <div style="font-size:1rem;font-weight:700;color:var(--text);">${decoItems.length}</div>
+                <div style="font-size:0.6rem;color:var(--muted);">Decorações</div>
+            </div>
+        </div>
+    `;
+}
+
+// ── Helper: read input value ──────────────────────────────────────────────────
 function get(id) { return +document.getElementById(id).value || 0; }
 
+// ── Presets ───────────────────────────────────────────────────────────────────
+const ROOM_PRESETS = {
+    sala:       { wall: '#c8b59a', ceil: '#f0ebe0', floor: 'parquet', floorColor: '#5a3e24' },
+    quarto:     { wall: '#b8c8d8', ceil: '#e8eef5', floor: 'carpete',  floorColor: '#7a6550' },
+    escritorio: { wall: '#d0d8c0', ceil: '#f0f0ec', floor: 'azulejo', floorColor: '#c0c0b8' },
+};
+
+function applyPreset(name) {
+    const p = ROOM_PRESETS[name];
+    if (!p) return;
+    document.getElementById('wallColor').value  = p.wall;
+    document.getElementById('ceilColor').value  = p.ceil;
+    document.getElementById('floorColor').value = p.floorColor;
+    document.querySelector(`input[name="floorType"][value="${p.floor}"]`).checked = true;
+    wallMat.color.set(p.wall);
+    ceilMat.color.set(p.ceil);
+    floorMat.color.set(p.floorColor);
+}
+
+// ── Camera views ──────────────────────────────────────────────────────────────
+function setCamView(view) {
+    if (!currentTankDims) return;
+    const { totalH, span, z0 } = currentTankDims;
+    const cx = 0, cy = totalH * 0.5, cz = z0;
+    switch (view) {
+        case 'front': camera.position.set(cx, cy, cz + span * 1.8); break;
+        case 'side':  camera.position.set(cx + span * 1.8, cy, cz); break;
+        case 'top':   camera.position.set(cx, totalH * 4, cz); break;
+        case 'iso':   camera.position.set(span * 1.1, totalH * 0.9, cz + span * 1.5); break;
+    }
+    controls.target.set(cx, cy, cz);
+    controls.update();
+}
+window.setCamView = setCamView;
+
+// ── Save / Export ─────────────────────────────────────────────────────────────
+function saveProject() {
+    const data = {
+        mesaComp: get('mesaComp'), mesaLarg: get('mesaLarg'),
+        mesaAltu: get('mesaAltu'), mesaMDF:  get('mesaMDF'),
+        aquaComp: get('aquaComp'), aquaLarg: get('aquaLarg'),
+        aquaAltu: get('aquaAltu'), aquaVidro: get('aquaVidro'),
+        tipo: document.querySelector('input[name="tipoTanque"]:checked').value,
+        paluWater: get('paluWater'),
+        door: document.querySelector('input[name="tipoPorta"]:checked').value,
+        waterPct: get('waterPct'),
+        wallColor: document.getElementById('wallColor').value,
+        ceilColor: document.getElementById('ceilColor').value,
+        floorColor: document.getElementById('floorColor').value,
+        floorType: document.querySelector('input[name="floorType"]:checked').value,
+        standColor: document.getElementById('standColor').value,
+        standColorDark: document.getElementById('standColorDark').value,
+        roomPreset: document.querySelector('input[name="roomPreset"]:checked').value,
+        decoItems,
+        nextDecoId,
+    };
+    localStorage.setItem('aquarium-builder-save', JSON.stringify(data));
+    const btn = document.querySelector('.bar-btn[onclick="saveProject()"]');
+    const orig = btn.textContent;
+    btn.textContent = '✓ Salvo!';
+    setTimeout(() => { btn.textContent = orig; }, 1500);
+}
+
+function exportImage() {
+    renderer.render(scene, camera);
+    const link = document.createElement('a');
+    link.href = canvas.toDataURL('image/png');
+    link.download = 'aquarium-builder.png';
+    link.click();
+}
+
+window.saveProject  = saveProject;
+window.exportImage  = exportImage;
+
+function loadSave() {
+    const raw = localStorage.getItem('aquarium-builder-save');
+    if (!raw) return;
+    try {
+        const d = JSON.parse(raw);
+        const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+        set('mesaComp', d.mesaComp); set('mesaLarg', d.mesaLarg);
+        set('mesaAltu', d.mesaAltu); set('mesaMDF',  d.mesaMDF);
+        set('aquaComp', d.aquaComp); set('aquaLarg', d.aquaLarg);
+        set('aquaAltu', d.aquaAltu); set('aquaVidro', d.aquaVidro);
+        set('paluWater', d.paluWater);
+        set('waterPct', d.waterPct || 90);
+        set('wallColor', d.wallColor); set('ceilColor', d.ceilColor);
+        set('floorColor', d.floorColor); set('standColor', d.standColor);
+        set('standColorDark', d.standColorDark);
+        if (d.tipo) { const el = document.querySelector(`input[name="tipoTanque"][value="${d.tipo}"]`); if (el) el.checked = true; }
+        if (d.door) { const el = document.querySelector(`input[name="tipoPorta"][value="${d.door}"]`); if (el) el.checked = true; }
+        if (d.floorType) { const el = document.querySelector(`input[name="floorType"][value="${d.floorType}"]`); if (el) el.checked = true; }
+        if (d.roomPreset) { const el = document.querySelector(`input[name="roomPreset"][value="${d.roomPreset}"]`); if (el) el.checked = true; }
+        document.getElementById('paluSection').style.display = d.tipo === 'paludario' ? 'block' : 'none';
+        document.getElementById('waterPctLbl').textContent = (d.waterPct || 90) + '%';
+        if (d.decoItems) decoItems = d.decoItems;
+        if (d.nextDecoId) nextDecoId = d.nextDecoId;
+        if (d.wallColor)  wallMat.color.set(d.wallColor);
+        if (d.ceilColor)  ceilMat.color.set(d.ceilColor);
+        if (d.floorColor) floorMat.color.set(d.floorColor);
+    } catch(e) { console.warn('Save load error:', e); }
+}
+
+// ── Main update ───────────────────────────────────────────────────────────────
 window._update = function() {
     const p = {
-        mC:   get('mesaComp'), mL:   get('mesaLarg'),
-        mA:   get('mesaAltu'), mMDF: get('mesaMDF'),
-        aC:   get('aquaComp'), aL:   get('aquaLarg'),
-        aA:   get('aquaAltu'), aGT:  get('aquaVidro'),
-        tipo:  document.querySelector('input[name="tipoTanque"]:checked').value,
+        mC: get('mesaComp'), mL: get('mesaLarg'),
+        mA: get('mesaAltu'), mMDF: get('mesaMDF'),
+        aC: get('aquaComp'), aL: get('aquaLarg'),
+        aA: get('aquaAltu'), aGT: get('aquaVidro'),
+        tipo: document.querySelector('input[name="tipoTanque"]:checked').value,
         paluW: get('paluWater'),
-        door:  document.querySelector('input[name="tipoPorta"]:checked').value,
+        door: document.querySelector('input[name="tipoPorta"]:checked').value,
+        waterPct: get('waterPct'),
     };
 
-    const RD     = Math.max(p.mL * 6.5, 520);
+    M.wood.color.set(document.getElementById('standColor').value);
+    M.woodDark.color.set(document.getElementById('standColorDark').value);
+    wallMat.color.set(document.getElementById('wallColor').value);
+    ceilMat.color.set(document.getElementById('ceilColor').value);
+    floorMat.color.set(document.getElementById('floorColor').value);
+
+    const RD    = Math.max(p.mL * 6.5, 520);
     const standZ = -RD / 2 + p.mL / 2;
 
     clearGrp();
     buildRoom(p.mC, p.mL, p.mA, p.aA, RD);
     buildStand(p.mC, p.mL, p.mA, p.mMDF, standZ);
+
+    let yBase = p.mA;
     if (p.tipo === 'paludario') {
         const wH = Math.min(Math.max(p.paluW, 5), p.aA - 5);
-        buildPaludarium(p.aC, p.aL, p.aA, p.aGT, p.mA, wH, p.door, standZ);
+        buildPaludarium(p.aC, p.aL, p.aA, p.aGT, yBase, wH, p.door, standZ);
     } else {
-        buildAquarium(p.aC, p.aL, p.aA, p.aGT, p.mA, standZ);
+        buildAquarium(p.aC, p.aL, p.aA, p.aGT, yBase, standZ, p.waterPct);
     }
 
     const totalH = p.mA + p.aA;
     const span   = Math.max(p.mC, p.mL, totalH);
+
+    currentTankDims = { yBase, z0: standZ, C: p.aC, L: p.aL, A: p.aA, totalH, span };
+
     controls.target.set(0, totalH * 0.5, standZ);
     camera.position.set(span * 1.1, totalH * 0.9, standZ + span * 1.5);
     controls.update();
 
+    rebuildDecos(yBase, standZ, p.aC, p.aL);
     updateInfo(p);
+    updateRpInfo(p);
 };
 
-// ── Tipo de tanque toggle ─────────────────────────────────────────────────────
+// ── Event wiring ──────────────────────────────────────────────────────────────
 document.querySelectorAll('input[name="tipoTanque"]').forEach(el => {
     el.addEventListener('change', function() {
         document.getElementById('paluSection').style.display =
@@ -839,17 +1521,39 @@ document.querySelectorAll('input[name="tipoTanque"]').forEach(el => {
     });
 });
 
-// ── Tipo de porta toggle (rebuild on change) ──────────────────────────────────
 document.querySelectorAll('input[name="tipoPorta"]').forEach(el => {
     el.addEventListener('change', () => window._update());
 });
 
-// ── Wall color picker (updates material live, no rebuild needed) ──────────────
 document.getElementById('wallColor').addEventListener('input', function() {
     wallMat.color.set(this.value);
 });
+document.getElementById('ceilColor').addEventListener('input', function() {
+    ceilMat.color.set(this.value);
+});
+document.getElementById('floorColor').addEventListener('input', function() {
+    floorMat.color.set(this.value);
+});
+document.getElementById('standColor').addEventListener('input', function() {
+    M.wood.color.set(this.value);
+});
+document.getElementById('standColorDark').addEventListener('input', function() {
+    M.woodDark.color.set(this.value);
+});
 
-// ── Auto glass thickness on height change ─────────────────────────────────────
+document.querySelectorAll('input[name="floorType"]').forEach(el => {
+    el.addEventListener('change', function() {
+        const FLOOR_COLORS = { parquet: '#5a3e24', azulejo: '#b0b0a8', carpete: '#7a6550' };
+        const c = FLOOR_COLORS[this.value];
+        document.getElementById('floorColor').value = c;
+        floorMat.color.set(c);
+    });
+});
+
+document.querySelectorAll('input[name="roomPreset"]').forEach(el => {
+    el.addEventListener('change', function() { applyPreset(this.value); });
+});
+
 document.getElementById('aquaAltu').addEventListener('input', function() {
     document.getElementById('aquaVidro').value = autoGT(+this.value);
     document.getElementById('autoTag').style.display = 'inline';
@@ -858,9 +1562,47 @@ document.getElementById('aquaVidro').addEventListener('input', function() {
     document.getElementById('autoTag').style.display = 'none';
 });
 
-// Enter key triggers update from any input
+document.getElementById('waterPct').addEventListener('input', function() {
+    document.getElementById('waterPctLbl').textContent = this.value + '%';
+    if (currentTankDims) {
+        const p = {
+            aC: get('aquaComp'), aL: get('aquaLarg'), aA: get('aquaAltu'), aGT: get('aquaVidro'),
+            waterPct: +this.value,
+            tipo: document.querySelector('input[name="tipoTanque"]:checked').value,
+        };
+        if (p.tipo === 'aquario') {
+            clearGrp();
+            const mC = get('mesaComp'), mL = get('mesaLarg'), mA = get('mesaAltu'), mMDF = get('mesaMDF');
+            const RD = Math.max(mL * 6.5, 520);
+            const standZ = -RD / 2 + mL / 2;
+            buildRoom(mC, mL, mA, p.aA, RD);
+            buildStand(mC, mL, mA, mMDF, standZ);
+            buildAquarium(p.aC, p.aL, p.aA, p.aGT, mA, standZ, +this.value);
+            rebuildDecos(mA, standZ, p.aC, p.aL);
+        }
+    }
+});
+
 document.querySelectorAll('input[type="number"]').forEach(el => {
     el.addEventListener('keydown', e => { if (e.key === 'Enter') window._update(); });
+});
+
+// Decoration palette
+document.querySelectorAll('.deco-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelector('.tab-btn[data-tab="decoracao"]').click();
+        addDeco(btn.dataset.deco);
+    });
+});
+
+// Tab switching
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        this.classList.add('active');
+        document.getElementById('tab-' + this.dataset.tab).classList.add('active');
+    });
 });
 
 // ── Resize ────────────────────────────────────────────────────────────────────
@@ -877,10 +1619,12 @@ resize();
 (function loop() {
     requestAnimationFrame(loop);
     controls.update();
+    if (selectionHelper) selectionHelper.update();
     renderer.render(scene, camera);
 })();
 
-// ── Initial render ────────────────────────────────────────────────────────────
+// ── Boot ──────────────────────────────────────────────────────────────────────
+loadSave();
 window._update();
 </script>
 </body>
